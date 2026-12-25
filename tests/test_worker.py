@@ -603,3 +603,184 @@ def test_worker_settings_registers_sweeper_cron() -> None:
     assert any(
         cj.coroutine is sweep_stale_runs for cj in WorkerSettings.cron_jobs
     )
+
+
+@pytest.mark.asyncio
+async def test_sweep_stale_queued_runs(
+    test_db: tuple[AsyncEngine, async_sessionmaker[AsyncSession]],
+) -> None:
+    """Sweeper re-enqueues stale queued runs, respects pending/running/reviewed guards, and fails orphaned ones."""
+    _, sessionmaker = test_db
+    now = datetime.now(timezone.utc)
+    stale_time = now - timedelta(seconds=1000)
+    recent_time = now - timedelta(seconds=60)
+
+    async with sessionmaker() as session:
+        q_requeue = ReviewRun(
+            repo_full_name="octocat/Hello-World",
+            pr_number=31,
+            head_sha="31" * 20,
+            status=RunStatus.QUEUED,
+            updated_at=stale_time,
+        )
+        q_recent = ReviewRun(
+            repo_full_name="octocat/Hello-World",
+            pr_number=32,
+            head_sha="32" * 20,
+            status=RunStatus.QUEUED,
+            updated_at=recent_time,
+        )
+        q_reviewed = ReviewRun(
+            repo_full_name="octocat/Hello-World",
+            pr_number=33,
+            head_sha="33" * 20,
+            status=RunStatus.QUEUED,
+            github_review_id=66601,
+            updated_at=stale_time,
+        )
+        q_pending = ReviewRun(
+            repo_full_name="octocat/Hello-World",
+            pr_number=34,
+            head_sha="34" * 20,
+            status=RunStatus.QUEUED,
+            updated_at=stale_time,
+        )
+        q_running = ReviewRun(
+            repo_full_name="octocat/Hello-World",
+            pr_number=35,
+            head_sha="35" * 20,
+            status=RunStatus.QUEUED,
+            updated_at=stale_time,
+        )
+        q_result_only = ReviewRun(
+            repo_full_name="octocat/Hello-World",
+            pr_number=36,
+            head_sha="36" * 20,
+            status=RunStatus.QUEUED,
+            updated_at=stale_time,
+        )
+        q_orphan_none = ReviewRun(
+            repo_full_name="octocat/Hello-World",
+            pr_number=37,
+            head_sha="37" * 20,
+            status=RunStatus.QUEUED,
+            updated_at=stale_time,
+        )
+        session.add_all(
+            [
+                q_requeue,
+                q_recent,
+                q_reviewed,
+                q_pending,
+                q_running,
+                q_result_only,
+                q_orphan_none,
+            ]
+        )
+        await session.commit()
+        ids = {
+            "requeue": q_requeue.id,
+            "recent": q_recent.id,
+            "reviewed": q_reviewed.id,
+            "pending": q_pending.id,
+            "running": q_running.id,
+            "result_only": q_result_only.id,
+            "orphan_none": q_orphan_none.id,
+        }
+
+    # Simulated Redis state for arq keys
+    redis_keys: set[str] = {
+        f"arq:job:{ids['pending']}",
+        f"arq:in-progress:{ids['running']}",
+        f"arq:result:{ids['result_only']}",
+    }
+    queue_zset: dict[str, int] = {str(ids["pending"]): 123456}
+    enqueue_calls: list[tuple[str, tuple[Any, ...], str | None]] = []
+
+    class _QueuedTestRedis:
+        default_queue_name = "arq:queue"
+
+        async def enqueue_job(
+            self,
+            function: str,
+            *args: Any,
+            _job_id: str | None = None,
+            **kwargs: Any,
+        ) -> dict[str, Any] | None:
+            enqueue_calls.append((function, args, _job_id))
+            run_id = args[0]
+            if run_id in {
+                ids["pending"],
+                ids["running"],
+                ids["result_only"],
+                ids["orphan_none"],
+            }:
+                return None
+            return {"function": function, "args": args, "job_id": _job_id}
+
+        async def exists(self, *keys: str) -> int:
+            return sum(1 for k in keys if k in redis_keys)
+
+        async def zscore(self, name: str, member: str) -> int | None:
+            if name == self.default_queue_name:
+                return queue_zset.get(member)
+            return None
+
+    ctx = {
+        "session_factory": sessionmaker,
+        "redis": _QueuedTestRedis(),
+        "job_timeout": 900,
+    }
+    summary = await sweep_stale_runs(ctx)
+
+    assert summary == {
+        "marked_failed": 2,
+        "completed_existing": 1,
+        "requeued": 1,
+    }
+
+    # Recent and already-reviewed runs must never be enqueued
+    enqueued_ids = {call[2] for call in enqueue_calls}
+    assert str(ids["recent"]) not in enqueued_ids
+    assert str(ids["reviewed"]) not in enqueued_ids
+    # Every enqueue uses _job_id == str(run_id)
+    assert all(call[0] == "review_pull_request" for call in enqueue_calls)
+    assert all(call[2] == str(call[1][0]) for call in enqueue_calls)
+
+    async with sessionmaker() as session:
+        r_requeue = await session.get(ReviewRun, ids["requeue"])
+        r_recent = await session.get(ReviewRun, ids["recent"])
+        r_reviewed = await session.get(ReviewRun, ids["reviewed"])
+        r_pending = await session.get(ReviewRun, ids["pending"])
+        r_running = await session.get(ReviewRun, ids["running"])
+        r_result = await session.get(ReviewRun, ids["result_only"])
+        r_orphan = await session.get(ReviewRun, ids["orphan_none"])
+
+        assert r_requeue is not None and r_requeue.status == RunStatus.QUEUED
+        # updated_at was refreshed after successful re-enqueue
+        refreshed_at = (
+            r_requeue.updated_at.replace(tzinfo=timezone.utc)
+            if r_requeue.updated_at.tzinfo is None
+            else r_requeue.updated_at
+        )
+        assert refreshed_at > stale_time
+
+        assert r_recent is not None and r_recent.status == RunStatus.QUEUED
+        assert r_reviewed is not None and r_reviewed.status == RunStatus.COMPLETED
+        assert r_reviewed.github_review_id == 66601
+
+        assert r_pending is not None and r_pending.status == RunStatus.QUEUED
+        assert r_pending.error is None
+
+        assert r_running is not None and r_running.status == RunStatus.QUEUED
+        assert r_running.error is None
+
+        assert r_result is not None and r_result.status == RunStatus.FAILED
+        assert r_result.error is not None
+        assert "enqueue_job returned None" in r_result.error
+        assert "result key" in r_result.error
+
+        assert r_orphan is not None and r_orphan.status == RunStatus.FAILED
+        assert r_orphan.error is not None
+        assert "enqueue_job returned None" in r_orphan.error
+        assert "no pending or running job" in r_orphan.error

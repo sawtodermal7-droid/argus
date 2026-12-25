@@ -6,6 +6,12 @@ from datetime import datetime, timedelta, timezone
 from typing import Any
 from arq import cron
 from arq.connections import RedisSettings
+from arq.constants import (
+    default_queue_name,
+    in_progress_key_prefix,
+    job_key_prefix,
+    result_key_prefix,
+)
 from arq.worker import Retry
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
@@ -379,12 +385,17 @@ async def review_pull_request(ctx: dict[str, Any], run_id: int) -> None:
 
 
 async def sweep_stale_runs(ctx: dict[str, Any]) -> dict[str, int]:
-    """Periodic sweeper for stuck running jobs and enqueue_failed runs.
+    """Periodic sweeper for stuck running, queued, and enqueue_failed runs.
 
     1. Marks runs stuck in 'running' past job_timeout as 'failed' (unless
        github_review_id is already set, in which case they are marked 'completed').
     2. Re-queues runs stuck in 'enqueue_failed' using _job_id=str(run.id)
        (never re-queuing runs that already have a github_review_id).
+    3. Handles runs stuck in 'queued' past job_timeout:
+       - If github_review_id is already set, marks 'completed' without re-queuing.
+       - Re-enqueues with _job_id=str(run.id) so waiting jobs are not duplicated.
+       - If enqueue_job returns None and no job is pending or running in Redis,
+         marks the run 'failed' with a clear error instead of leaving it 'queued'.
     """
     settings = get_settings()
     session_factory: async_sessionmaker[AsyncSession] | None = ctx.get(
@@ -497,6 +508,125 @@ async def sweep_stale_runs(ctx: dict[str, Any]) -> dict[str, int]:
                         await session.commit()
                         requeued += 1
                         logger.info("Sweeper re-queued ReviewRun %s", run.id)
+
+            # 3. Handle runs stuck in 'queued' past job_timeout
+            async with session_factory() as session:
+                stale_queued_stmt = select(
+                    ReviewRun.id, ReviewRun.github_review_id
+                ).where(
+                    ReviewRun.status == RunStatus.QUEUED,
+                    ReviewRun.updated_at < cutoff,
+                )
+                stale_queued_rows = (
+                    await session.execute(stale_queued_stmt)
+                ).all()
+
+            queue_name = getattr(redis, "default_queue_name", default_queue_name)
+            for queued_run_id, existing_review_id in stale_queued_rows:
+                if existing_review_id is not None:
+                    async with session_factory() as session:
+                        run = await session.get(ReviewRun, queued_run_id)
+                        if run and run.status == RunStatus.QUEUED:
+                            logger.info(
+                                "Sweeper marking queued ReviewRun %s completed (already has GitHub review %s)",
+                                run.id,
+                                run.github_review_id,
+                            )
+                            run.status = RunStatus.COMPLETED
+                            run.updated_at = datetime.now(timezone.utc)
+                            await session.commit()
+                            completed_existing += 1
+                    continue
+
+                job_id = str(queued_run_id)
+                try:
+                    job = await redis.enqueue_job(
+                        "review_pull_request",
+                        queued_run_id,
+                        _job_id=job_id,
+                    )
+                except Exception as exc:
+                    logger.warning(
+                        "Sweeper failed to re-enqueue stale queued ReviewRun %s: %s",
+                        queued_run_id,
+                        exc,
+                    )
+                    continue
+
+                if job is not None:
+                    async with session_factory() as session:
+                        run = await session.get(ReviewRun, queued_run_id)
+                        if (
+                            run
+                            and run.status == RunStatus.QUEUED
+                            and run.github_review_id is None
+                        ):
+                            run.updated_at = datetime.now(timezone.utc)
+                            await session.commit()
+                            requeued += 1
+                            logger.info(
+                                "Sweeper re-enqueued stale queued ReviewRun %s",
+                                run.id,
+                            )
+                    continue
+
+                # enqueue_job returned None: verify whether a job is still pending or running
+                try:
+                    in_progress = bool(
+                        await redis.exists(in_progress_key_prefix + job_id)
+                    )
+                    queued_score = await redis.zscore(queue_name, job_id)
+                    has_job_key = bool(
+                        await redis.exists(job_key_prefix + job_id)
+                    )
+                    has_result = bool(
+                        await redis.exists(result_key_prefix + job_id)
+                    )
+                except Exception as exc:
+                    logger.warning(
+                        "Sweeper could not inspect Redis state for stale queued ReviewRun %s: %s",
+                        queued_run_id,
+                        exc,
+                    )
+                    continue
+
+                is_pending_or_running = in_progress or (
+                    queued_score is not None and has_job_key
+                )
+                if is_pending_or_running:
+                    logger.info(
+                        "Sweeper leaving stale queued ReviewRun %s queued (job still pending or running in Redis)",
+                        queued_run_id,
+                    )
+                    continue
+
+                error_msg = (
+                    f"Stuck in queued past {timeout_s}s: enqueue_job returned None "
+                    "(result key already exists in Redis, no pending or running job)"
+                    if has_result
+                    else f"Stuck in queued past {timeout_s}s: enqueue_job returned None "
+                    "and no pending or running job found in Redis"
+                )
+                async with session_factory() as session:
+                    run = await session.get(ReviewRun, queued_run_id)
+                    if not run or run.status != RunStatus.QUEUED:
+                        continue
+                    if run.github_review_id is not None:
+                        run.status = RunStatus.COMPLETED
+                        run.updated_at = datetime.now(timezone.utc)
+                        await session.commit()
+                        completed_existing += 1
+                        continue
+                    logger.warning(
+                        "Sweeper marking stale queued ReviewRun %s failed: %s",
+                        run.id,
+                        error_msg,
+                    )
+                    run.status = RunStatus.FAILED
+                    run.error = error_msg
+                    run.updated_at = datetime.now(timezone.utc)
+                    await session.commit()
+                    marked_failed += 1
     finally:
         if temp_engine is not None:
             await temp_engine.dispose()
