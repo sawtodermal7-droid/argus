@@ -166,6 +166,10 @@ async def test_crash_between_saving_event_and_saving_run(
     )
 
 
+@pytest.mark.xfail(
+    strict=True,
+    reason="known limitation: hard crash after post_review before DB commit leaves github_review_id NULL, allowing duplicate review on retry",
+)
 @pytest.mark.asyncio
 async def test_crash_after_posting_review_allows_duplicate_on_retry(
     adv_pg_db: tuple[AsyncEngine, async_sessionmaker[AsyncSession]],

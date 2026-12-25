@@ -4,6 +4,7 @@ import asyncio
 import logging
 from datetime import datetime, timedelta, timezone
 from typing import Any
+import httpx
 from arq import cron
 from arq.connections import RedisSettings
 from arq.constants import (
@@ -13,6 +14,7 @@ from arq.constants import (
     result_key_prefix,
 )
 from arq.worker import Retry
+from redis.exceptions import RedisError
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
@@ -178,6 +180,10 @@ async def review_pull_request(ctx: dict[str, Any], run_id: int) -> None:
         reviewable = filter_reviewable_files(
             files, max_patch_size=settings.max_patch_size
         )
+        reviewable_names = {f["filename"] for f in reviewable}
+        skipped_files = [
+            f["filename"] for f in files if f["filename"] not in reviewable_names
+        ]
         if not reviewable:
             logger.info(
                 "PR %s#%s has no reviewable files. Skipping review.",
@@ -266,7 +272,47 @@ async def review_pull_request(ctx: dict[str, Any], run_id: int) -> None:
 
         # Cap at max_comments_per_review
         final_comments = valid_comments[: settings.max_comments_per_review]
-        summary = graph_output.get("summary") or "Argus code review completed."
+        failed_files = graph_output.get("failed_files", [])
+        dropped_count = len(raw_comments) - len(valid_comments)
+
+        # Build summary strictly from the comments actually posted, failed files, and skipped files.
+        if final_comments:
+            crit = sum(1 for c in final_comments if c.get("severity") == "critical")
+            high = sum(1 for c in final_comments if c.get("severity") == "high")
+            med = sum(1 for c in final_comments if c.get("severity") == "medium")
+            low = sum(1 for c in final_comments if c.get("severity") == "low")
+            summary = (
+                f"Argus analyzed {len(reviewable)} file(s) and detected {len(final_comments)} issue(s) "
+                f"({crit} critical, {high} high, {med} medium, {low} low)."
+            )
+            if len(valid_comments) > len(final_comments):
+                summary += f" (Showing top {len(final_comments)} of {len(valid_comments)} valid comments.)"
+        elif failed_files or skipped_files:
+            summary = (
+                f"Argus analyzed {len(reviewable)} file(s) and posted 0 issue(s). "
+                "Not all files were reviewed."
+            )
+        elif dropped_count > 0:
+            summary = (
+                f"Argus analyzed {len(reviewable)} file(s) and posted 0 issue(s) "
+                f"({dropped_count} out-of-diff comment(s) filtered)."
+            )
+        else:
+            summary = (
+                f"Argus analyzed {len(reviewable)} file(s). "
+                "No bugs or security issues detected."
+            )
+
+        if failed_files:
+            summary += f" (Review incomplete for: {', '.join(failed_files)})"
+        if skipped_files:
+            preview = ", ".join(skipped_files[:10])
+            extra = (
+                f" (+{len(skipped_files) - 10} more)"
+                if len(skipped_files) > 10
+                else ""
+            )
+            summary += f" Skipped {len(skipped_files)} file(s): {preview}{extra}."
 
         # Map graph comment schema ('message') to GitHub review API schema ('body')
         github_comments = [
@@ -322,7 +368,13 @@ async def review_pull_request(ctx: dict[str, Any], run_id: int) -> None:
                 run.updated_at = datetime.now(timezone.utc)
                 await session.commit()
 
-    except (RetryableGitHubError, RetryableGroqError) as exc:
+    except (
+        RetryableGitHubError,
+        RetryableGroqError,
+        httpx.TimeoutException,
+        httpx.TransportError,
+        RedisError,
+    ) as exc:
         logger.exception(
             "ReviewRun %s encountered retryable error on attempt %s/5: %s",
             run_id,
@@ -481,11 +533,12 @@ async def sweep_stale_runs(ctx: dict[str, Any]) -> dict[str, int]:
                             completed_existing += 1
                     continue
 
+                job_id = str(failed_run_id)
                 try:
-                    await redis.enqueue_job(
+                    job = await redis.enqueue_job(
                         "review_pull_request",
                         failed_run_id,
-                        _job_id=str(failed_run_id),
+                        _job_id=job_id,
                     )
                 except Exception as exc:
                     logger.warning(
@@ -494,6 +547,62 @@ async def sweep_stale_runs(ctx: dict[str, Any]) -> dict[str, int]:
                         exc,
                     )
                     continue
+
+                if job is None:
+                    queue_name = getattr(
+                        redis, "default_queue_name", default_queue_name
+                    )
+                    try:
+                        in_progress = bool(
+                            await redis.exists(in_progress_key_prefix + job_id)
+                        )
+                        queued_score = await redis.zscore(queue_name, job_id)
+                        has_job_key = bool(
+                            await redis.exists(job_key_prefix + job_id)
+                        )
+                        has_result = bool(
+                            await redis.exists(result_key_prefix + job_id)
+                        )
+                    except Exception as exc:
+                        logger.warning(
+                            "Sweeper could not inspect Redis state for enqueue_failed ReviewRun %s: %s",
+                            failed_run_id,
+                            exc,
+                        )
+                        continue
+
+                    if not (
+                        in_progress
+                        or (queued_score is not None and has_job_key)
+                    ):
+                        error_msg = (
+                            "Enqueue failed: enqueue_job returned None "
+                            "(result key already exists in Redis, no pending or running job)"
+                            if has_result
+                            else "Enqueue failed: enqueue_job returned None "
+                            "and no pending or running job found in Redis"
+                        )
+                        async with session_factory() as session:
+                            run = await session.get(ReviewRun, failed_run_id)
+                            if not run or run.status != RunStatus.ENQUEUE_FAILED:
+                                continue
+                            if run.github_review_id is not None:
+                                run.status = RunStatus.COMPLETED
+                                run.updated_at = datetime.now(timezone.utc)
+                                await session.commit()
+                                completed_existing += 1
+                                continue
+                            logger.warning(
+                                "Sweeper marking enqueue_failed ReviewRun %s failed: %s",
+                                run.id,
+                                error_msg,
+                            )
+                            run.status = RunStatus.FAILED
+                            run.error = error_msg
+                            run.updated_at = datetime.now(timezone.utc)
+                            await session.commit()
+                            marked_failed += 1
+                        continue
 
                 async with session_factory() as session:
                     run = await session.get(ReviewRun, failed_run_id)

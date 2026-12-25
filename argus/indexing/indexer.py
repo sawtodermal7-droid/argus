@@ -1,7 +1,8 @@
 """Repository indexing pipeline: tarball ingestion, chunking, batched embeddings, and commit retention."""
 
 import logging
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, text
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from argus.db.models import CodeChunk, IndexedCommit
@@ -36,6 +37,21 @@ async def index_repo_commit(
     Returns:
         Number of chunks indexed.
     """
+    # Serialize concurrent indexing of the same (repo, commit_sha) on PostgreSQL
+    # so two workers cannot delete each other's in-flight chunks or collide on unique keys.
+    try:
+        bind = session.get_bind()
+        is_postgres = getattr(getattr(bind, "dialect", None), "name", None) == "postgresql"
+    except Exception:
+        is_postgres = False
+
+    if is_postgres:
+        lock_key = f"argus:index:{repo}:{commit_sha}"
+        await session.execute(
+            text("SELECT pg_advisory_xact_lock(hashtext(:lock_key))"),
+            {"lock_key": lock_key},
+        )
+
     # 1. Idempotency check: skip if commit is already marked as completely indexed
     exists_stmt = select(IndexedCommit.id).where(
         IndexedCommit.repo_full_name == repo,
@@ -164,6 +180,24 @@ async def index_repo_commit(
 
         await session.commit()
         return len(chunk_records)
+    except IntegrityError:
+        await session.rollback()
+        already_indexed = await session.scalar(
+            select(IndexedCommit.id)
+            .where(
+                IndexedCommit.repo_full_name == repo,
+                IndexedCommit.commit_sha == commit_sha,
+            )
+            .limit(1)
+        )
+        if already_indexed is not None:
+            logger.info(
+                "Repository %s commit %s was concurrently indexed by another worker. Skipping.",
+                repo,
+                commit_sha,
+            )
+            return 0
+        raise
     except Exception:
         await session.rollback()
         raise

@@ -209,12 +209,12 @@ Services started:
 * `api`: FastAPI server on `http://localhost:8000`
 * `worker`: `arq argus.queue.worker.WorkerSettings`
 
-### 3\. Running Unit Tests
+### 3\. Running Tests
 
-The test suite contains 72 unit tests using in-memory SQLite and fake clients/queues/embedders (no Docker, Redis, or external API access required):
+`pytest -q` runs 72 isolated unit tests (in-memory SQLite and fakes) plus 66 adversarial tests under `tests/adversarial/` (using isolated PostgreSQL `argus_adversarial_test` and Redis DB 15; skipped automatically when Postgres or Redis is unavailable). Latest verified run: `122 passed, 16 xfailed` (`pytest -q`).
 
 ```bash
-pytest -v
+pytest -q
 ```
 
 \---
@@ -286,7 +286,13 @@ curl -H "X-API-Key: your\_secret\_internal\_api\_key" http://localhost:8000/runs
 1. **Fixed-size chunking**: Files are split into fixed 40-line windows with 10 lines of overlap rather than syntax-aware function/class boundaries, which can split related logic across chunks.
 2. **Small benchmark**: `eval/results.multi.json` covers 15 small, synthetic cases (each repository has only 1–2 small files). It shows that retrieved context helps on cross-file contract bugs, **not** search ranking quality on large real-world codebases.
 3. **Explicit cross-file rules**: The cross-file cases state the relevant rule explicitly in comments or docstrings, which makes them easier than real code.
-4. **Narrow duplicate-review window on cancellation or crash**: If a job is cancelled, times out, or the worker process is killed *after* `client.post\_review(...)` succeeds on GitHub and *before* `github\_review\_id` is saved to PostgreSQL, `review\_runs.github\_review\_id` remains `NULL`, so a retry or re-enqueue could post a duplicate review.
-5. **Unchecked `enqueue\_job` return value in the webhook handler**: `argus/api/routes.py` does not check if `queue.enqueue\_job(...)` returns `None` (which `arq` does if a matching job or result key already exists in Redis), leaving the run as `queued` until `sweep\_stale\_runs` catches it after `job\_timeout`.
-6. **Single LLM provider and non-conversational reviews**: Reviews call only Groq (`openai/gpt-oss-120b`) with no fallback provider, and Argus posts one review per commit without responding to follow-up review comment threads.
+4. **Narrow duplicate-review window on cancellation or crash**: If a job is cancelled, times out, or the worker process is killed *after* `client.post\_review(...)` succeeds on GitHub and *before* `github\_review\_id` is saved to PostgreSQL, `review\_runs.github\_review\_id` remains `NULL`, so a retry or re-enqueue could post a duplicate review (marked `xfail(strict=True)` in `tests/adversarial/test_state_and_concurrency.py`).
+5. **Webhook body size and header/field validation gaps** (marked `xfail(strict=True)` in `tests/adversarial/test_webhooks_and_api.py`):
+   * No maximum request body size limit (e.g., accepts 5 MB payloads instead of returning `413`).
+   * `X-GitHub-Delivery` length (`<= 64`) and `repository.full_name` length (`<= 255`) are not validated before PostgreSQL insert (`500` on overflow).
+   * `pull_request.action` non-string values (e.g., a dict) raise `TypeError` (`500`).
+   * `pull_request.number` and `installation.id` do not reject `bool` values or enforce positive `int4` bounds (`<= 2,147,483,647`), and `head.sha` is not validated as 40-char hex.
+   * When `app.state.queue` is `None`, the webhook handler still commits `status = "queued"` and returns `202` instead of `503`.
+6. **HTTP-date `Retry-After` headers** (`tests/adversarial/test_llm_and_failures.py`, marked `xfail(strict=True)`): `GitHubClient` and `GitHubAuth` parse `Retry-After` only as integer seconds, raising `ValueError` on RFC 9110 HTTP-date values.
+7. **Single LLM provider and non-conversational reviews**: Reviews call only Groq (`openai/gpt-oss-120b`) with no fallback provider, and Argus posts one review per commit without responding to follow-up review comment threads.
 

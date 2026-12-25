@@ -11,8 +11,9 @@ import pytest
 import pytest_asyncio
 from arq.connections import ArqRedis, RedisSettings, create_pool
 from httpx import ASGITransport, AsyncClient
-from redis.asyncio import Redis
+from redis.exceptions import RedisError
 from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from argus.config import Settings
@@ -61,11 +62,15 @@ async def adv_pg_db() -> AsyncGenerator[
 ]:
     """Real PostgreSQL database (`argus_adversarial_test`), cleaned before and after each test."""
     engine, sessionmaker = create_engine_and_sessionmaker(ADV_PG_URL)
-    await init_db(engine)
-    async with engine.begin() as conn:
-        await conn.execute(
-            text("TRUNCATE TABLE review_runs, webhook_events, code_chunks, indexed_commits RESTART IDENTITY CASCADE;")
-        )
+    try:
+        await init_db(engine)
+        async with engine.begin() as conn:
+            await conn.execute(
+                text("TRUNCATE TABLE review_runs, webhook_events, code_chunks, indexed_commits RESTART IDENTITY CASCADE;")
+            )
+    except (OSError, SQLAlchemyError) as exc:
+        await engine.dispose()
+        pytest.skip(f"PostgreSQL unavailable for adversarial test: {exc}")
     try:
         yield engine, sessionmaker
     finally:
@@ -79,7 +84,10 @@ async def adv_pg_db() -> AsyncGenerator[
 @pytest_asyncio.fixture
 async def adv_redis() -> AsyncGenerator[ArqRedis, None]:
     """Real Redis DB 15 pool (`arq.ArqRedis`), flushed before and after each test."""
-    pool = await create_pool(RedisSettings.from_dsn(ADV_REDIS_URL))
+    try:
+        pool = await create_pool(RedisSettings.from_dsn(ADV_REDIS_URL))
+    except (OSError, RedisError) as exc:
+        pytest.skip(f"Redis unavailable for adversarial test: {exc}")
     conn_db = pool.connection_pool.connection_kwargs.get("db")
     assert conn_db == 15, f"Refusing to flush non-test Redis DB: {conn_db}"
     await pool.flushdb()

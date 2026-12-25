@@ -6,7 +6,7 @@ import os
 import re
 from typing import Any, Literal, Optional, TypedDict
 from langgraph.graph import END, START, StateGraph
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from argus.config import get_settings
@@ -251,38 +251,38 @@ def create_review_graph(
                 # Acquire rate limiter slot
                 await active_limiter.acquire(est_tokens)
 
-                # Attempt 1: Call LLM
+                # Attempt 1: Call LLM (let timeouts, 429, 5xx, and Redis errors propagate for worker retry)
+                raw_content = await active_llm.chat_completion(
+                    messages=messages,
+                    temperature=0.1,
+                    json_mode=True,
+                )
                 try:
-                    raw_content = await active_llm.chat_completion(
-                        messages=messages,
-                        temperature=0.1,
-                        json_mode=True,
-                    )
                     validated = ReviewOutput.model_validate_json(raw_content)
-                except Exception as first_exc:
+                except (ValidationError, ValueError, TypeError) as first_exc:
                     logger.warning(
                         "LLM output parsing failed for %s: %s. Retrying once...",
                         path,
                         first_exc,
                     )
-                    # Retry once on invalid JSON
+                    # Retry once on invalid JSON / schema mismatch
+                    retry_messages = list(messages) + [
+                        {
+                            "role": "user",
+                            "content": "Your previous response was not valid JSON matching the schema. Please return strictly valid JSON now.",
+                        }
+                    ]
+                    await active_limiter.acquire(est_tokens)
+                    retry_content = await active_llm.chat_completion(
+                        messages=retry_messages,
+                        temperature=0.1,
+                        json_mode=True,
+                    )
                     try:
-                        retry_messages = list(messages) + [
-                            {
-                                "role": "user",
-                                "content": "Your previous response was not valid JSON matching the schema. Please return strictly valid JSON now.",
-                            }
-                        ]
-                        await active_limiter.acquire(est_tokens)
-                        retry_content = await active_llm.chat_completion(
-                            messages=retry_messages,
-                            temperature=0.1,
-                            json_mode=True,
-                        )
                         validated = ReviewOutput.model_validate_json(
                             retry_content
                         )
-                    except Exception as retry_exc:
+                    except (ValidationError, ValueError, TypeError) as retry_exc:
                         logger.error(
                             "Review permanently failed for %s after retry: %s",
                             path,
@@ -326,6 +326,11 @@ def create_review_graph(
             summary = (
                 f"Argus analyzed {len(files)} file(s) and detected {len(comments)} issue(s) "
                 f"({crit} critical, {high} high, {med} medium, {low} low)."
+            )
+        elif failed_files:
+            summary = (
+                f"Argus could not complete review for {len(failed_files)} of "
+                f"{len(files)} file(s)."
             )
         else:
             summary = f"Argus analyzed {len(files)} file(s). No bugs or security issues detected."

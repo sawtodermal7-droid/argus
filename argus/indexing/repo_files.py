@@ -98,13 +98,17 @@ def extract_repo_files(
                 if member.size > max_file_size:
                     continue
 
-                # Read and decode contents as UTF-8
+                # Read raw bytes, skip files containing NUL bytes, and decode as UTF-8
                 extracted = tar.extractfile(member)
                 if extracted is None:
                     continue
 
+                raw_bytes = extracted.read()
+                if b"\x00" in raw_bytes:
+                    continue
+
                 try:
-                    text = extracted.read().decode("utf-8")
+                    text = raw_bytes.decode("utf-8")
                 except UnicodeDecodeError:
                     continue
 

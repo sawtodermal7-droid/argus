@@ -3,9 +3,15 @@
 import hmac
 import json
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Optional
-from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
+from arq.constants import (
+    default_queue_name,
+    in_progress_key_prefix,
+    job_key_prefix,
+    result_key_prefix,
+)
+from fastapi import APIRouter, Depends, Header, HTTPException, Path as ApiPath, Query, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import select, text
@@ -44,6 +50,34 @@ class ReviewRunResponse(BaseModel):
     updated_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+async def _enqueue_review_job(queue: Any, run_id: int) -> None:
+    """Enqueue a review job and fail closed if enqueue_job returns None with no live job."""
+    job_id = str(run_id)
+    job = await queue.enqueue_job(
+        "review_pull_request",
+        run_id,
+        _job_id=job_id,
+    )
+    if job is not None:
+        return
+
+    queue_name = getattr(queue, "default_queue_name", default_queue_name)
+    in_progress = bool(await queue.exists(in_progress_key_prefix + job_id))
+    queued_score = await queue.zscore(queue_name, job_id)
+    has_job_key = bool(await queue.exists(job_key_prefix + job_id))
+    has_result = bool(await queue.exists(result_key_prefix + job_id))
+    if in_progress or (queued_score is not None and has_job_key):
+        return
+
+    if has_result:
+        raise RuntimeError(
+            "enqueue_job returned None (stale result key exists in Redis, no pending or running job)"
+        )
+    raise RuntimeError(
+        "enqueue_job returned None and no pending or running job found in Redis"
+    )
 
 
 def verify_api_key(
@@ -110,10 +144,28 @@ async def github_webhook(
     # Layer (a): Check delivery_id before any processing
     stmt = select(WebhookEvent).where(WebhookEvent.delivery_id == delivery_id)
     existing_event = await session.scalar(stmt)
+    event_record: Optional[WebhookEvent] = None
     if existing_event is not None:
-        return JSONResponse(
-            status_code=200, content={"status": "duplicate_delivery"}
-        )
+        # If an eligible pull_request event was persisted without a review_run
+        # (e.g. crash between saving event and run), reuse it to create the run.
+        if (
+            existing_event.event_type == "pull_request"
+            and existing_event.action in ALLOWED_PR_ACTIONS
+        ):
+            has_run = await session.scalar(
+                select(ReviewRun.id)
+                .where(ReviewRun.webhook_event_id == existing_event.id)
+                .limit(1)
+            )
+            if has_run is not None:
+                return JSONResponse(
+                    status_code=200, content={"status": "duplicate_delivery"}
+                )
+            event_record = existing_event
+        else:
+            return JSONResponse(
+                status_code=200, content={"status": "duplicate_delivery"}
+            )
 
     # Step 4: Answer "ping" events
     if event_type == "ping":
@@ -210,22 +262,23 @@ async def github_webhook(
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
 
-    # Persist webhook event record (Layer a DB commit)
-    event_record = WebhookEvent(
-        delivery_id=delivery_id,
-        event_type=event_type,
-        action=action,
-        repo_full_name=repo_full_name,
-        payload=payload,
-    )
-    session.add(event_record)
-    try:
-        await session.flush()
-    except IntegrityError:
-        await session.rollback()
-        return JSONResponse(
-            status_code=200, content={"status": "duplicate_delivery"}
+    # Persist webhook event record (Layer a DB commit) unless recovering an orphan event
+    if event_record is None:
+        event_record = WebhookEvent(
+            delivery_id=delivery_id,
+            event_type=event_type,
+            action=action,
+            repo_full_name=repo_full_name,
+            payload=payload,
         )
+        session.add(event_record)
+        try:
+            await session.flush()
+        except IntegrityError:
+            await session.rollback()
+            return JSONResponse(
+                status_code=200, content={"status": "duplicate_delivery"}
+            )
 
     # Layer (b): Check unique (repo_full_name, pr_number, head_sha)
     stmt = select(ReviewRun).where(
@@ -235,6 +288,55 @@ async def github_webhook(
     )
     existing_run = await session.scalar(stmt)
     if existing_run is not None:
+        # Allow ready_for_review after a skipped draft and reopened after a failed run
+        # when no GitHub review has been posted yet (github_review_id IS NULL).
+        should_requeue = existing_run.github_review_id is None and (
+            (
+                action == "ready_for_review"
+                and existing_run.status == RunStatus.COMPLETED
+            )
+            or (
+                action == "reopened"
+                and existing_run.status == RunStatus.FAILED
+            )
+        )
+        if should_requeue:
+            existing_run.webhook_event_id = event_record.id
+            if installation_id is not None:
+                existing_run.installation_id = installation_id
+            existing_run.status = RunStatus.QUEUED
+            existing_run.error = None
+            existing_run.updated_at = datetime.now(timezone.utc)
+            queue = getattr(request.app.state, "queue", None)
+            if queue is not None:
+                try:
+                    # Clear any finished arq result marker so the same job id can be enqueued again.
+                    if hasattr(queue, "delete"):
+                        await queue.delete(
+                            f"{result_key_prefix}{existing_run.id}"
+                        )
+                    await _enqueue_review_job(queue, existing_run.id)
+                    await session.commit()
+                except Exception as exc:
+                    logger.error(
+                        "Failed to re-enqueue job for run %s: %s",
+                        existing_run.id,
+                        exc,
+                    )
+                    existing_run.status = RunStatus.ENQUEUE_FAILED
+                    existing_run.error = f"Enqueue failure: {exc}"
+                    await session.commit()
+                    raise HTTPException(
+                        status_code=503,
+                        detail="Failed to enqueue review run in background queue",
+                    )
+            else:
+                await session.commit()
+            return JSONResponse(
+                status_code=202,
+                content={"status": "queued", "run_id": existing_run.id},
+            )
+
         await session.commit()
         return JSONResponse(
             status_code=200,
@@ -268,11 +370,7 @@ async def github_webhook(
     queue = getattr(request.app.state, "queue", None)
     if queue is not None:
         try:
-            await queue.enqueue_job(
-                "review_pull_request",
-                new_run.id,
-                _job_id=str(new_run.id),
-            )
+            await _enqueue_review_job(queue, new_run.id)
             await session.commit()
         except Exception as exc:
             logger.error("Failed to enqueue job for run %s: %s", new_run.id, exc)
@@ -340,7 +438,7 @@ async def list_runs(
     dependencies=[Depends(verify_api_key)],
 )
 async def get_run(
-    run_id: int,
+    run_id: int = ApiPath(..., ge=1, le=2_147_483_647),
     session: AsyncSession = Depends(get_db),
 ) -> Any:
     """Fetch details of a single review run by ID."""

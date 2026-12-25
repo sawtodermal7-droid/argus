@@ -1,6 +1,17 @@
 """Prompts and prompt-injection defenses for LLM code review."""
 
+import re
+
 PROMPT_VERSION = "v1.0.0"
+
+_WRAPPER_TAG_RE = re.compile(
+    r"<(/?\s*(?:code_diff|retrieved_context)\b)", re.IGNORECASE
+)
+
+
+def _neutralize_wrapper_tags(text: str) -> str:
+    """Prevent untrusted diff or context text from closing/spoofing wrapper tags."""
+    return _WRAPPER_TAG_RE.sub(r"&lt;\1", text)
 
 SYSTEM_PROMPT = """You are Argus, a senior automated code review agent analyzing GitHub pull requests.
 
@@ -29,9 +40,13 @@ def build_review_prompt(
     path: str, diff_text: str, retrieved_contexts: list[str]
 ) -> str:
     """Format user prompt wrapping untrusted code inside delimiter boundary tags."""
+    safe_diff = _neutralize_wrapper_tags(diff_text)
     context_str = ""
     if retrieved_contexts:
-        joined_context = "\n---\n".join(retrieved_contexts)
+        safe_contexts = [
+            _neutralize_wrapper_tags(chunk) for chunk in retrieved_contexts
+        ]
+        joined_context = "\n---\n".join(safe_contexts)
         context_str = f"""
 <retrieved_context>
 The following code chunks from the repository provide background context:
@@ -43,7 +58,7 @@ The following code chunks from the repository provide background context:
 
 {context_str}
 <code_diff file="{path}">
-{diff_text}
+{safe_diff}
 </code_diff>
 
 Examine the modified lines in <code_diff> in light of any <retrieved_context>.
