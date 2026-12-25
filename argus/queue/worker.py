@@ -1,10 +1,13 @@
 """Background worker tasks and configuration using arq."""
 
+import asyncio
 import logging
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any
+from arq import cron
 from arq.connections import RedisSettings
 from arq.worker import Retry
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from argus.config import get_settings
@@ -95,8 +98,36 @@ async def review_pull_request(ctx: dict[str, Any], run_id: int) -> None:
         head_sha = run.head_sha
         installation_id = run.installation_id
 
+    # Helper to finalize run if interrupted by cancellation/timeout or unexpected error
+    async def _finalize_interrupted_run(
+        posted_review_id: int | None,
+        error_message: str,
+    ) -> None:
+        async with session_factory() as session:
+            run = await session.get(ReviewRun, run_id)
+            if not run:
+                return
+            if run.github_review_id is not None:
+                if run.status == RunStatus.RUNNING:
+                    run.status = RunStatus.COMPLETED
+                    run.updated_at = datetime.now(timezone.utc)
+                    await session.commit()
+                return
+            if posted_review_id is not None:
+                run.github_review_id = posted_review_id
+                run.status = RunStatus.COMPLETED
+                run.updated_at = datetime.now(timezone.utc)
+                await session.commit()
+                return
+            if run.status == RunStatus.RUNNING:
+                run.status = RunStatus.FAILED
+                run.error = error_message
+                run.updated_at = datetime.now(timezone.utc)
+                await session.commit()
+
     # Step 2: Execute GitHub interaction and AI review flow
     client: GitHubClient | None = None
+    posted_github_review_id: int | None = None
     try:
         # Check test hook
         await execute_review_placeholder(ctx, run_id)
@@ -251,6 +282,7 @@ async def review_pull_request(ctx: dict[str, Any], run_id: int) -> None:
             comments=github_comments,
         )
         github_review_id = review.get("id")
+        posted_github_review_id = github_review_id
 
         # Step 7: Persist summary and result JSON on the ReviewRun
         async with session_factory() as session:
@@ -308,22 +340,172 @@ async def review_pull_request(ctx: dict[str, Any], run_id: int) -> None:
                         job_try,
                     )
 
+    except asyncio.CancelledError as exc:
+        detail = str(exc)
+        reason = (
+            f"CancelledError: {detail}"
+            if detail
+            else "CancelledError: job cancelled or timed out"
+        )
+        logger.warning(
+            "ReviewRun %s cancelled or timed out on attempt %s: %s",
+            run_id,
+            job_try,
+            reason,
+        )
+        cleanup_task = asyncio.create_task(
+            _finalize_interrupted_run(posted_github_review_id, reason)
+        )
+        try:
+            await asyncio.shield(cleanup_task)
+        except Exception:
+            logger.exception(
+                "Failed to finalize ReviewRun %s after cancellation", run_id
+            )
+        raise
+
     except Exception as exc:
         logger.exception(
             "Unexpected non-retryable failure on ReviewRun %s (no retry): %s",
             run_id,
             exc,
         )
-        async with session_factory() as session:
-            run = await session.get(ReviewRun, run_id)
-            if run:
-                run.status = RunStatus.FAILED
-                run.error = f"{type(exc).__name__}: {exc}"
-                run.updated_at = datetime.now(timezone.utc)
-                await session.commit()
+        await _finalize_interrupted_run(
+            posted_github_review_id, f"{type(exc).__name__}: {exc}"
+        )
     finally:
         if client is not None and not ctx.get("github_client"):
             await client.close()
+
+
+async def sweep_stale_runs(ctx: dict[str, Any]) -> dict[str, int]:
+    """Periodic sweeper for stuck running jobs and enqueue_failed runs.
+
+    1. Marks runs stuck in 'running' past job_timeout as 'failed' (unless
+       github_review_id is already set, in which case they are marked 'completed').
+    2. Re-queues runs stuck in 'enqueue_failed' using _job_id=str(run.id)
+       (never re-queuing runs that already have a github_review_id).
+    """
+    settings = get_settings()
+    session_factory: async_sessionmaker[AsyncSession] | None = ctx.get(
+        "session_factory"
+    )
+    temp_engine: AsyncEngine | None = None
+    if session_factory is None:
+        temp_engine, session_factory = create_engine_and_sessionmaker(
+            settings.database_url
+        )
+
+    redis = ctx.get("redis")
+    timeout_s = (
+        ctx["job_timeout"]
+        if ctx.get("job_timeout") is not None
+        else settings.job_timeout
+    )
+    now = datetime.now(timezone.utc)
+    cutoff = now - timedelta(seconds=timeout_s)
+
+    marked_failed = 0
+    completed_existing = 0
+    requeued = 0
+
+    try:
+        # 1. Mark stale 'running' runs as failed (or completed if review already posted)
+        async with session_factory() as session:
+            stale_stmt = select(ReviewRun).where(
+                ReviewRun.status == RunStatus.RUNNING,
+                ReviewRun.updated_at < cutoff,
+            )
+            stale_runs = (await session.scalars(stale_stmt)).all()
+            for run in stale_runs:
+                if run.github_review_id is not None:
+                    logger.info(
+                        "Sweeper marking ReviewRun %s completed (already has GitHub review %s)",
+                        run.id,
+                        run.github_review_id,
+                    )
+                    run.status = RunStatus.COMPLETED
+                    run.updated_at = now
+                    completed_existing += 1
+                else:
+                    logger.warning(
+                        "Sweeper marking ReviewRun %s failed (stuck in running past %ss timeout)",
+                        run.id,
+                        timeout_s,
+                    )
+                    run.status = RunStatus.FAILED
+                    run.error = (
+                        f"Timed out: stuck in running for more than {timeout_s}s"
+                    )
+                    run.updated_at = now
+                    marked_failed += 1
+            if stale_runs:
+                await session.commit()
+
+        # 2. Re-queue 'enqueue_failed' runs (never if github_review_id is already set)
+        if redis is None:
+            logger.warning(
+                "Sweeper has no redis pool in ctx; skipping enqueue_failed re-queue"
+            )
+        else:
+            async with session_factory() as session:
+                failed_stmt = select(
+                    ReviewRun.id, ReviewRun.github_review_id
+                ).where(ReviewRun.status == RunStatus.ENQUEUE_FAILED)
+                failed_rows = (await session.execute(failed_stmt)).all()
+
+            for failed_run_id, existing_review_id in failed_rows:
+                if existing_review_id is not None:
+                    async with session_factory() as session:
+                        run = await session.get(ReviewRun, failed_run_id)
+                        if run and run.status == RunStatus.ENQUEUE_FAILED:
+                            logger.info(
+                                "Sweeper marking enqueue_failed ReviewRun %s completed (already has GitHub review %s)",
+                                run.id,
+                                run.github_review_id,
+                            )
+                            run.status = RunStatus.COMPLETED
+                            run.updated_at = now
+                            await session.commit()
+                            completed_existing += 1
+                    continue
+
+                try:
+                    await redis.enqueue_job(
+                        "review_pull_request",
+                        failed_run_id,
+                        _job_id=str(failed_run_id),
+                    )
+                except Exception as exc:
+                    logger.warning(
+                        "Sweeper failed to re-queue ReviewRun %s: %s",
+                        failed_run_id,
+                        exc,
+                    )
+                    continue
+
+                async with session_factory() as session:
+                    run = await session.get(ReviewRun, failed_run_id)
+                    if (
+                        run
+                        and run.status == RunStatus.ENQUEUE_FAILED
+                        and run.github_review_id is None
+                    ):
+                        run.status = RunStatus.QUEUED
+                        run.error = None
+                        run.updated_at = datetime.now(timezone.utc)
+                        await session.commit()
+                        requeued += 1
+                        logger.info("Sweeper re-queued ReviewRun %s", run.id)
+    finally:
+        if temp_engine is not None:
+            await temp_engine.dispose()
+
+    return {
+        "marked_failed": marked_failed,
+        "completed_existing": completed_existing,
+        "requeued": requeued,
+    }
 
 
 async def startup(ctx: dict[str, Any]) -> None:
@@ -347,6 +529,15 @@ class WorkerSettings:
     """Configuration class consumed by the arq CLI command."""
 
     functions = [review_pull_request]
+    cron_jobs = [
+        cron(
+            sweep_stale_runs,
+            minute=set(range(0, 60, 5)),
+            second=0,
+            run_at_startup=True,
+            timeout=60,
+        )
+    ]
     on_startup = startup
     on_shutdown = shutdown
     redis_settings = RedisSettings.from_dsn(get_settings().redis_url)
