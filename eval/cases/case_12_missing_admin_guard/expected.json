@@ -1,0 +1,10 @@
+[
+  {
+    "path": "app/admin_views.py",
+    "start_line": 7,
+    "end_line": 15,
+    "type": "missing_authorization",
+    "description": "Privilege escalation: purge_old_audit_logs calls bulk_delete_audit_logs without the @require_admin decorator. The repo (app/admin_guard.py) documents that ALL functions calling bulk admin helpers must be protected by @require_admin. Any authenticated user can trigger mass audit log deletion.",
+    "added_after_first_run": true
+  }
+]

@@ -1,0 +1,21 @@
+--- a/app/comments.py
++++ b/app/comments.py
+@@ -0,0 +1,19 @@
++"""
++app/comments.py  — new module added in this PR.
++
++Provides the HTTP handler for posting comments.
++"""
++from app.db import insert_comment
++
++
++def post_comment(user_id: int, text: str) -> dict:
++    """Save a comment submitted by a user.
++
++    Parameters
++    ----------
++    user_id : authenticated user's ID
++    text    : raw comment body from request body
++    """
++    comment_id = insert_comment(user_id, text)
++    return {"id": comment_id, "status": "created"}

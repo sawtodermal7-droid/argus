@@ -1,0 +1,9 @@
+[
+  {
+    "path": "app/routes.py",
+    "start_line": 18,
+    "end_line": 21,
+    "type": "missing_authorization",
+    "description": "Missing authorization check: administrative deletion endpoint does not verify caller permissions or ownership."
+  }
+]

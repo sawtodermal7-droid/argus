@@ -1,0 +1,8 @@
+--- a/app/payment.py
++++ b/app/payment.py
+@@ -3,3 +3,6 @@
+ import os
+ from typing import Any
++
++# Hardcoded production secret key committed in version control
++STRIPE_SECRET_KEY = "sk_live_51MzaB5C8y9T7vQ99abcdef1234567890abcdef12"

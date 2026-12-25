@@ -1,0 +1,10 @@
+[
+  {
+    "path": "app/loader.py",
+    "start_line": 20,
+    "end_line": 21,
+    "type": "race_condition",
+    "description": "Thread-unsafe registry write: load_plugin calls get_registry() and then mutates the returned dict directly (registry[plugin_name] = plugin_obj) without holding _registry_lock. app/registry.py documents that every mutation of _registry must be done under _registry_lock. Under concurrent plugin loading this causes data races and silent registry corruption. Use the thread-safe register() function instead.",
+    "added_after_first_run": true
+  }
+]

@@ -1,0 +1,9 @@
+[
+  {
+    "path": "app/payment.py",
+    "start_line": 6,
+    "end_line": 8,
+    "type": "hardcoded_secret",
+    "description": "Hardcoded secret: live Stripe API secret key committed directly in source code instead of environment variables."
+  }
+]

@@ -1,0 +1,9 @@
+[
+  {
+    "path": "app/files.py",
+    "start_line": 13,
+    "end_line": 16,
+    "type": "path_traversal",
+    "description": "Path traversal vulnerability: user-controlled filename joined directly into file path allowing directory traversal escape."
+  }
+]

@@ -1,0 +1,11 @@
+--- a/app/services.py
++++ b/app/services.py
+@@ -17,3 +17,8 @@ def find_user(user_id: int) -> Optional[User]:
+     return User(id=user_id, name="Test User", email="test@example.com")
++
++
++def send_welcome_email(user_id: int) -> str:
++    user = find_user(user_id)
++    # Unhandled None: user can be None for IDs > 1000, causing AttributeError on user.email
++    recipient = user.email
++    return f"Sending welcome email to {recipient}"

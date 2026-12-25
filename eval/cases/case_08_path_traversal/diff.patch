@@ -1,0 +1,11 @@
+--- a/app/files.py
++++ b/app/files.py
+@@ -10,3 +10,8 @@ def is_valid_name(name: str) -> bool:
+     return len(name) > 0
++
++
++def read_uploaded_file(filename: str) -> bytes:
++    # Path traversal: user filename concatenated without sanitization or abspath check
++    target_path = os.path.join(STORAGE_DIR, filename)
++    with open(target_path, "rb") as f:
++        return f.read()

@@ -1,0 +1,10 @@
+[
+  {
+    "path": "app/http_client.py",
+    "start_line": 16,
+    "end_line": 23,
+    "type": "type_error",
+    "description": "Runtime TypeError: fetch_with_retry uses cfg['max_retries'] directly in range() and cfg['request_timeout'] as the urlopen timeout argument, but app/config.py documents that get_config() returns all values as raw strings from os.environ. range() and urlopen(timeout=) both require int/float, causing TypeError at runtime. Values must be cast: int(cfg['max_retries']) and float(cfg['request_timeout']).",
+    "added_after_first_run": true
+  }
+]

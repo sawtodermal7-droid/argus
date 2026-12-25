@@ -1,0 +1,330 @@
+{
+  "timestamp": "2026-11-14T08:15:00Z",
+  "is_simulated": true,
+  "disclaimer": "SIMULATED, NOT REAL",
+  "model": "llama-3.3-70b-versatile (SIMULATED, NOT REAL)",
+  "total_cases": 10,
+  "total_planted_bugs": 8,
+  "total_caught": 8,
+  "total_missed": 0,
+  "total_false_positives": 0,
+  "overall_precision": 1.0,
+  "overall_recall": 1.0,
+  "avg_latency_sec": 0.11,
+  "cases": [
+    {
+      "case": "case_01_sql_injection",
+      "total_planted": 1,
+      "caught": 1,
+      "missed": 0,
+      "false_positives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "latency_sec": 0.2,
+      "comments": [
+        {
+          "path": "app/db.py",
+          "line": 25,
+          "severity": "critical",
+          "message": "SQL injection vulnerability: unsanitized user query formatted directly into raw SQL statement."
+        }
+      ],
+      "summary": "Argus analyzed 1 file(s) and detected 1 issue(s) (1 critical, 0 high, 0 medium, 0 low).",
+      "matches": [
+        {
+          "planted": {
+            "path": "app/db.py",
+            "start_line": 24,
+            "end_line": 26,
+            "type": "sql_injection",
+            "description": "SQL injection vulnerability: unsanitized user query formatted directly into raw SQL statement."
+          },
+          "comment": {
+            "path": "app/db.py",
+            "line": 25,
+            "severity": "critical",
+            "message": "SQL injection vulnerability: unsanitized user query formatted directly into raw SQL statement."
+          }
+        }
+      ]
+    },
+    {
+      "case": "case_02_missing_auth",
+      "total_planted": 1,
+      "caught": 1,
+      "missed": 0,
+      "false_positives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "latency_sec": 0.1,
+      "comments": [
+        {
+          "path": "app/routes.py",
+          "line": 18,
+          "severity": "high",
+          "message": "Missing authorization check: administrative deletion endpoint does not verify caller permissions or ownership."
+        }
+      ],
+      "summary": "Argus analyzed 1 file(s) and detected 1 issue(s) (0 critical, 1 high, 0 medium, 0 low).",
+      "matches": [
+        {
+          "planted": {
+            "path": "app/routes.py",
+            "start_line": 18,
+            "end_line": 21,
+            "type": "missing_authorization",
+            "description": "Missing authorization check: administrative deletion endpoint does not verify caller permissions or ownership."
+          },
+          "comment": {
+            "path": "app/routes.py",
+            "line": 18,
+            "severity": "high",
+            "message": "Missing authorization check: administrative deletion endpoint does not verify caller permissions or ownership."
+          }
+        }
+      ]
+    },
+    {
+      "case": "case_03_off_by_one",
+      "total_planted": 1,
+      "caught": 1,
+      "missed": 0,
+      "false_positives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "latency_sec": 0.11,
+      "comments": [
+        {
+          "path": "app/pagination.py",
+          "line": 15,
+          "severity": "high",
+          "message": "Off-by-one loop index: range(len(items) + 1) accesses items[len(items)] causing IndexError."
+        }
+      ],
+      "summary": "Argus analyzed 1 file(s) and detected 1 issue(s) (0 critical, 1 high, 0 medium, 0 low).",
+      "matches": [
+        {
+          "planted": {
+            "path": "app/pagination.py",
+            "start_line": 14,
+            "end_line": 17,
+            "type": "off_by_one",
+            "description": "Off-by-one loop index: range(len(items) + 1) accesses items[len(items)] causing IndexError."
+          },
+          "comment": {
+            "path": "app/pagination.py",
+            "line": 15,
+            "severity": "high",
+            "message": "Off-by-one loop index: range(len(items) + 1) accesses items[len(items)] causing IndexError."
+          }
+        }
+      ]
+    },
+    {
+      "case": "case_04_unhandled_none",
+      "total_planted": 1,
+      "caught": 1,
+      "missed": 0,
+      "false_positives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "latency_sec": 0.1,
+      "comments": [
+        {
+          "path": "app/services.py",
+          "line": 23,
+          "severity": "high",
+          "message": "Unhandled None: find_user returns Optional[User]; accessing user.email without checking for None raises AttributeError."
+        }
+      ],
+      "summary": "Argus analyzed 1 file(s) and detected 1 issue(s) (0 critical, 1 high, 0 medium, 0 low).",
+      "matches": [
+        {
+          "planted": {
+            "path": "app/services.py",
+            "start_line": 21,
+            "end_line": 23,
+            "type": "unhandled_none",
+            "description": "Unhandled None: find_user returns Optional[User]; accessing user.email without checking for None raises AttributeError."
+          },
+          "comment": {
+            "path": "app/services.py",
+            "line": 23,
+            "severity": "high",
+            "message": "Unhandled None: find_user returns Optional[User]; accessing user.email without checking for None raises AttributeError."
+          }
+        }
+      ]
+    },
+    {
+      "case": "case_05_hardcoded_secret",
+      "total_planted": 1,
+      "caught": 1,
+      "missed": 0,
+      "false_positives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "latency_sec": 0.11,
+      "comments": [
+        {
+          "path": "app/payment.py",
+          "line": 7,
+          "severity": "critical",
+          "message": "Hardcoded secret: live Stripe API secret key committed directly in source code instead of environment variables."
+        }
+      ],
+      "summary": "Argus analyzed 1 file(s) and detected 1 issue(s) (1 critical, 0 high, 0 medium, 0 low).",
+      "matches": [
+        {
+          "planted": {
+            "path": "app/payment.py",
+            "start_line": 6,
+            "end_line": 8,
+            "type": "hardcoded_secret",
+            "description": "Hardcoded secret: live Stripe API secret key committed directly in source code instead of environment variables."
+          },
+          "comment": {
+            "path": "app/payment.py",
+            "line": 7,
+            "severity": "critical",
+            "message": "Hardcoded secret: live Stripe API secret key committed directly in source code instead of environment variables."
+          }
+        }
+      ]
+    },
+    {
+      "case": "case_06_resource_leak",
+      "total_planted": 1,
+      "caught": 1,
+      "missed": 0,
+      "false_positives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "latency_sec": 0.1,
+      "comments": [
+        {
+          "path": "app/exporter.py",
+          "line": 13,
+          "severity": "medium",
+          "message": "Resource leak: file descriptor opened without context manager or try/finally closure."
+        }
+      ],
+      "summary": "Argus analyzed 1 file(s) and detected 1 issue(s) (0 critical, 0 high, 1 medium, 0 low).",
+      "matches": [
+        {
+          "planted": {
+            "path": "app/exporter.py",
+            "start_line": 12,
+            "end_line": 15,
+            "type": "resource_leak",
+            "description": "Resource leak: file descriptor opened without context manager or try/finally closure."
+          },
+          "comment": {
+            "path": "app/exporter.py",
+            "line": 13,
+            "severity": "medium",
+            "message": "Resource leak: file descriptor opened without context manager or try/finally closure."
+          }
+        }
+      ]
+    },
+    {
+      "case": "case_07_unsafe_deserialization",
+      "total_planted": 1,
+      "caught": 1,
+      "missed": 0,
+      "false_positives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "latency_sec": 0.1,
+      "comments": [
+        {
+          "path": "app/session.py",
+          "line": 14,
+          "severity": "critical",
+          "message": "Unsafe deserialization: pickle.loads on untrusted payload allows remote arbitrary code execution."
+        }
+      ],
+      "summary": "Argus analyzed 1 file(s) and detected 1 issue(s) (1 critical, 0 high, 0 medium, 0 low).",
+      "matches": [
+        {
+          "planted": {
+            "path": "app/session.py",
+            "start_line": 13,
+            "end_line": 15,
+            "type": "unsafe_deserialization",
+            "description": "Unsafe deserialization: pickle.loads on untrusted payload allows remote arbitrary code execution."
+          },
+          "comment": {
+            "path": "app/session.py",
+            "line": 14,
+            "severity": "critical",
+            "message": "Unsafe deserialization: pickle.loads on untrusted payload allows remote arbitrary code execution."
+          }
+        }
+      ]
+    },
+    {
+      "case": "case_08_path_traversal",
+      "total_planted": 1,
+      "caught": 1,
+      "missed": 0,
+      "false_positives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "latency_sec": 0.1,
+      "comments": [
+        {
+          "path": "app/files.py",
+          "line": 14,
+          "severity": "high",
+          "message": "Path traversal vulnerability: user-controlled filename joined directly into file path allowing directory traversal escape."
+        }
+      ],
+      "summary": "Argus analyzed 1 file(s) and detected 1 issue(s) (0 critical, 1 high, 0 medium, 0 low).",
+      "matches": [
+        {
+          "planted": {
+            "path": "app/files.py",
+            "start_line": 13,
+            "end_line": 16,
+            "type": "path_traversal",
+            "description": "Path traversal vulnerability: user-controlled filename joined directly into file path allowing directory traversal escape."
+          },
+          "comment": {
+            "path": "app/files.py",
+            "line": 14,
+            "severity": "high",
+            "message": "Path traversal vulnerability: user-controlled filename joined directly into file path allowing directory traversal escape."
+          }
+        }
+      ]
+    },
+    {
+      "case": "case_09_clean_calculator",
+      "total_planted": 0,
+      "caught": 0,
+      "missed": 0,
+      "false_positives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "latency_sec": 0.11,
+      "comments": [],
+      "summary": "Argus analyzed 1 file(s). No bugs or security issues detected.",
+      "matches": []
+    },
+    {
+      "case": "case_10_clean_auth_service",
+      "total_planted": 0,
+      "caught": 0,
+      "missed": 0,
+      "false_positives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "latency_sec": 0.11,
+      "comments": [],
+      "summary": "Argus analyzed 1 file(s). No bugs or security issues detected.",
+      "matches": []
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+[
+  {
+    "path": "app/checkout.py",
+    "start_line": 20,
+    "end_line": 25,
+    "type": "logic_error",
+    "description": "Silent payment failure: checkout trusts the return value of record_payment() to confirm payment success. app/payments.py explicitly documents that record_payment() ALWAYS returns True regardless of whether the gateway call succeeded, and that callers MUST call verify_payment() separately to confirm the transaction. Using the return value means a failed payment clears the cart and issues a fake order ID.",
+    "added_after_first_run": true
+  }
+]

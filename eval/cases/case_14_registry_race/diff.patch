@@ -1,0 +1,24 @@
+--- a/app/loader.py
++++ b/app/loader.py
+@@ -0,0 +1,22 @@
++"""
++app/loader.py  — dynamic plugin loader added in this PR.
++"""
++import importlib
++from app.registry import get_registry
++
++
++def load_plugin(module_path: str) -> None:
++    """Dynamically import a plugin module and register it.
++
++    Parameters
++    ----------
++    module_path : dotted Python module path, e.g. 'plugins.auth'
++    """
++    mod = importlib.import_module(module_path)
++    plugin_name = getattr(mod, "PLUGIN_NAME", module_path)
++    plugin_obj  = getattr(mod, "Plugin")
++
++    # Register the plugin
++    registry = get_registry()
++    registry[plugin_name] = plugin_obj

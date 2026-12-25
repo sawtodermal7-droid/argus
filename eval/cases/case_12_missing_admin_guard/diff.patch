@@ -1,0 +1,19 @@
+--- a/app/admin_views.py
++++ b/app/admin_views.py
+@@ -0,0 +1,17 @@
++"""
++app/admin_views.py  — new admin HTTP handlers added in this PR.
++"""
++from app.db_helpers import bulk_delete_audit_logs
++
++
++def purge_old_audit_logs(request, before_date: str) -> dict:
++    """HTTP handler: delete audit log rows older than before_date.
++
++    Parameters
++    ----------
++    request     : incoming HTTP request object
++    before_date : ISO date string, e.g. '2024-01-01'
++    """
++    deleted = bulk_delete_audit_logs(before_date)
++    return {"deleted_rows": deleted}

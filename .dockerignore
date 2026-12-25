@@ -1,0 +1,15 @@
+# Environment and secrets
+.env
+.env.*
+secrets/
+*.pem
+**/*.pem
+*.key
+
+# Version control
+.git
+
+# Python cache
+__pycache__
+**/__pycache__
+*.py[cod]

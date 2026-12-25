@@ -1,0 +1,31 @@
+--- a/app/checkout.py
++++ b/app/checkout.py
+@@ -0,0 +1,28 @@
++"""
++app/checkout.py  — shopping cart checkout flow added in this PR.
++"""
++from app.payments import record_payment
++
++
++def checkout(cart: dict, card_token: str) -> dict:
++    """Process payment and clear the shopping cart.
++
++    Parameters
++    ----------
++    cart       : dict with 'items' (list) and 'total' (float)
++    card_token : tokenised card reference from payment form
++
++    Returns
++    -------
++    dict with 'success' bool and 'order_id' string
++    """
++    total = cart.get("total", 0.0)
++    paid = record_payment(amount=total, card_token=card_token)
++
++    if paid:
++        # Payment confirmed — clear cart and issue order
++        cart["items"] = []
++        cart["total"] = 0.0
++        return {"success": True, "order_id": "ord_" + card_token[:8]}
++
++    return {"success": False, "order_id": None}

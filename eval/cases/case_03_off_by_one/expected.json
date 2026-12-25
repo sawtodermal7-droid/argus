@@ -1,0 +1,9 @@
+[
+  {
+    "path": "app/pagination.py",
+    "start_line": 14,
+    "end_line": 17,
+    "type": "off_by_one",
+    "description": "Off-by-one loop index: range(len(items) + 1) accesses items[len(items)] causing IndexError."
+  }
+]

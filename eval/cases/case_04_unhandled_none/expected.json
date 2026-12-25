@@ -1,0 +1,9 @@
+[
+  {
+    "path": "app/services.py",
+    "start_line": 21,
+    "end_line": 23,
+    "type": "unhandled_none",
+    "description": "Unhandled None: find_user returns Optional[User]; accessing user.email without checking for None raises AttributeError."
+  }
+]

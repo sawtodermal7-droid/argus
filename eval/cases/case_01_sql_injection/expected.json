@@ -1,0 +1,9 @@
+[
+  {
+    "path": "app/db.py",
+    "start_line": 24,
+    "end_line": 26,
+    "type": "sql_injection",
+    "description": "SQL injection vulnerability: unsanitized user query formatted directly into raw SQL statement."
+  }
+]

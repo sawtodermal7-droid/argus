@@ -1,0 +1,9 @@
+[
+  {
+    "path": "app/session.py",
+    "start_line": 13,
+    "end_line": 15,
+    "type": "unsafe_deserialization",
+    "description": "Unsafe deserialization: pickle.loads on untrusted payload allows remote arbitrary code execution."
+  }
+]

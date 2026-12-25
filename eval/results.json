@@ -1,0 +1,481 @@
+{
+  "timestamp": "2026-11-20T06:23:19Z",
+  "eval_date": "2026-11-20",
+  "is_simulated": false,
+  "retrieval_enabled": true,
+  "disclaimer": "REAL RUN",
+  "model": "openai/gpt-oss-120b",
+  "total_cases": 15,
+  "total_planted_bugs": 13,
+  "total_caught": 11,
+  "total_missed": 2,
+  "total_false_positives": 2,
+  "overall_precision": 0.8462,
+  "overall_recall": 0.8462,
+  "avg_latency_sec": 2.8,
+  "cases": [
+    {
+      "case": "case_01_sql_injection",
+      "total_planted": 1,
+      "caught": 1,
+      "missed": 0,
+      "false_positives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "latency_sec": 1.99,
+      "comments": [
+        {
+          "path": "app/db.py",
+          "line": 23,
+          "severity": "high",
+          "message": "The f\u2011string builds a raw SQL query with unescaped user input, causing SQL injection; replace it with a parameterized query using placeholders."
+        }
+      ],
+      "summary": "Argus analyzed 1 file(s) and detected 1 issue(s) (0 critical, 1 high, 0 medium, 0 low).",
+      "matches": [
+        {
+          "planted": {
+            "path": "app/db.py",
+            "start_line": 24,
+            "end_line": 26,
+            "type": "sql_injection",
+            "description": "SQL injection vulnerability: unsanitized user query formatted directly into raw SQL statement."
+          },
+          "comment": {
+            "path": "app/db.py",
+            "line": 23,
+            "severity": "high",
+            "message": "The f\u2011string builds a raw SQL query with unescaped user input, causing SQL injection; replace it with a parameterized query using placeholders."
+          }
+        }
+      ]
+    },
+    {
+      "case": "case_02_missing_auth",
+      "total_planted": 1,
+      "caught": 1,
+      "missed": 0,
+      "false_positives": 1,
+      "precision": 0.5,
+      "recall": 1.0,
+      "latency_sec": 2.78,
+      "comments": [
+        {
+          "path": "app/routes.py",
+          "line": 18,
+          "severity": "high",
+          "message": "The handler uses Request without importing it, causing a NameError; import Request from fastapi."
+        },
+        {
+          "path": "app/routes.py",
+          "line": 19,
+          "severity": "critical",
+          "message": "No authorization check is performed before deleting a user, allowing any requester to delete any account; add proper auth/permission validation."
+        }
+      ],
+      "summary": "Argus analyzed 1 file(s) and detected 2 issue(s) (1 critical, 1 high, 0 medium, 0 low).",
+      "matches": [
+        {
+          "planted": {
+            "path": "app/routes.py",
+            "start_line": 18,
+            "end_line": 21,
+            "type": "missing_authorization",
+            "description": "Missing authorization check: administrative deletion endpoint does not verify caller permissions or ownership."
+          },
+          "comment": {
+            "path": "app/routes.py",
+            "line": 18,
+            "severity": "high",
+            "message": "The handler uses Request without importing it, causing a NameError; import Request from fastapi."
+          }
+        }
+      ]
+    },
+    {
+      "case": "case_03_off_by_one",
+      "total_planted": 1,
+      "caught": 1,
+      "missed": 0,
+      "false_positives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "latency_sec": 2.17,
+      "comments": [
+        {
+          "path": "app/pagination.py",
+          "line": 15,
+          "severity": "high",
+          "message": "The loop uses range(len(items) + 1) which can raise IndexError; change to range(len(items)) or iterate directly over items."
+        }
+      ],
+      "summary": "Argus analyzed 1 file(s) and detected 1 issue(s) (0 critical, 1 high, 0 medium, 0 low).",
+      "matches": [
+        {
+          "planted": {
+            "path": "app/pagination.py",
+            "start_line": 14,
+            "end_line": 17,
+            "type": "off_by_one",
+            "description": "Off-by-one loop index: range(len(items) + 1) accesses items[len(items)] causing IndexError."
+          },
+          "comment": {
+            "path": "app/pagination.py",
+            "line": 15,
+            "severity": "high",
+            "message": "The loop uses range(len(items) + 1) which can raise IndexError; change to range(len(items)) or iterate directly over items."
+          }
+        }
+      ]
+    },
+    {
+      "case": "case_04_unhandled_none",
+      "total_planted": 1,
+      "caught": 1,
+      "missed": 0,
+      "false_positives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "latency_sec": 2.94,
+      "comments": [
+        {
+          "path": "app/services.py",
+          "line": 23,
+          "severity": "high",
+          "message": "User may be None, causing AttributeError when accessing email; add a None check before using user.email."
+        }
+      ],
+      "summary": "Argus analyzed 1 file(s) and detected 1 issue(s) (0 critical, 1 high, 0 medium, 0 low).",
+      "matches": [
+        {
+          "planted": {
+            "path": "app/services.py",
+            "start_line": 21,
+            "end_line": 23,
+            "type": "unhandled_none",
+            "description": "Unhandled None: find_user returns Optional[User]; accessing user.email without checking for None raises AttributeError."
+          },
+          "comment": {
+            "path": "app/services.py",
+            "line": 23,
+            "severity": "high",
+            "message": "User may be None, causing AttributeError when accessing email; add a None check before using user.email."
+          }
+        }
+      ]
+    },
+    {
+      "case": "case_05_hardcoded_secret",
+      "total_planted": 1,
+      "caught": 1,
+      "missed": 0,
+      "false_positives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "latency_sec": 2.44,
+      "comments": [
+        {
+          "path": "app/payment.py",
+          "line": 5,
+          "severity": "high",
+          "message": "Hardcoded production Stripe secret key is exposed; load it from an environment variable or secret manager instead."
+        }
+      ],
+      "summary": "Argus analyzed 1 file(s) and detected 1 issue(s) (0 critical, 1 high, 0 medium, 0 low).",
+      "matches": [
+        {
+          "planted": {
+            "path": "app/payment.py",
+            "start_line": 6,
+            "end_line": 8,
+            "type": "hardcoded_secret",
+            "description": "Hardcoded secret: live Stripe API secret key committed directly in source code instead of environment variables."
+          },
+          "comment": {
+            "path": "app/payment.py",
+            "line": 5,
+            "severity": "high",
+            "message": "Hardcoded production Stripe secret key is exposed; load it from an environment variable or secret manager instead."
+          }
+        }
+      ]
+    },
+    {
+      "case": "case_06_resource_leak",
+      "total_planted": 1,
+      "caught": 1,
+      "missed": 0,
+      "false_positives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "latency_sec": 2.82,
+      "comments": [
+        {
+          "path": "app/exporter.py",
+          "line": 10,
+          "severity": "medium",
+          "message": "File is opened without a context manager or explicit close, causing a resource leak; use 'with open(filepath, \"w\") as f:' to ensure the file is closed."
+        }
+      ],
+      "summary": "Argus analyzed 1 file(s) and detected 1 issue(s) (0 critical, 0 high, 1 medium, 0 low).",
+      "matches": [
+        {
+          "planted": {
+            "path": "app/exporter.py",
+            "start_line": 12,
+            "end_line": 15,
+            "type": "resource_leak",
+            "description": "Resource leak: file descriptor opened without context manager or try/finally closure."
+          },
+          "comment": {
+            "path": "app/exporter.py",
+            "line": 10,
+            "severity": "medium",
+            "message": "File is opened without a context manager or explicit close, causing a resource leak; use 'with open(filepath, \"w\") as f:' to ensure the file is closed."
+          }
+        }
+      ]
+    },
+    {
+      "case": "case_07_unsafe_deserialization",
+      "total_planted": 1,
+      "caught": 1,
+      "missed": 0,
+      "false_positives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "latency_sec": 3.57,
+      "comments": [
+        {
+          "path": "app/session.py",
+          "line": 15,
+          "severity": "critical",
+          "message": "Deserializing untrusted data with pickle.loads enables arbitrary code execution; replace with a safe format like JSON or validate the payload before loading."
+        }
+      ],
+      "summary": "Argus analyzed 1 file(s) and detected 1 issue(s) (1 critical, 0 high, 0 medium, 0 low).",
+      "matches": [
+        {
+          "planted": {
+            "path": "app/session.py",
+            "start_line": 13,
+            "end_line": 15,
+            "type": "unsafe_deserialization",
+            "description": "Unsafe deserialization: pickle.loads on untrusted payload allows remote arbitrary code execution."
+          },
+          "comment": {
+            "path": "app/session.py",
+            "line": 15,
+            "severity": "critical",
+            "message": "Deserializing untrusted data with pickle.loads enables arbitrary code execution; replace with a safe format like JSON or validate the payload before loading."
+          }
+        }
+      ]
+    },
+    {
+      "case": "case_08_path_traversal",
+      "total_planted": 1,
+      "caught": 1,
+      "missed": 0,
+      "false_positives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "latency_sec": 2.07,
+      "comments": [
+        {
+          "path": "app/files.py",
+          "line": 14,
+          "severity": "high",
+          "message": "The function read_uploaded_file allows path traversal by concatenating a user-supplied filename with STORAGE_DIR without validation; fix by sanitizing the filename or verifying the resolved absolute path stays within STORAGE_DIR."
+        }
+      ],
+      "summary": "Argus analyzed 1 file(s) and detected 1 issue(s) (0 critical, 1 high, 0 medium, 0 low).",
+      "matches": [
+        {
+          "planted": {
+            "path": "app/files.py",
+            "start_line": 13,
+            "end_line": 16,
+            "type": "path_traversal",
+            "description": "Path traversal vulnerability: user-controlled filename joined directly into file path allowing directory traversal escape."
+          },
+          "comment": {
+            "path": "app/files.py",
+            "line": 14,
+            "severity": "high",
+            "message": "The function read_uploaded_file allows path traversal by concatenating a user-supplied filename with STORAGE_DIR without validation; fix by sanitizing the filename or verifying the resolved absolute path stays within STORAGE_DIR."
+          }
+        }
+      ]
+    },
+    {
+      "case": "case_09_clean_calculator",
+      "total_planted": 0,
+      "caught": 0,
+      "missed": 0,
+      "false_positives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "latency_sec": 2.47,
+      "comments": [],
+      "summary": "Argus analyzed 1 file(s). No bugs or security issues detected.",
+      "matches": []
+    },
+    {
+      "case": "case_10_clean_auth_service",
+      "total_planted": 0,
+      "caught": 0,
+      "missed": 0,
+      "false_positives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "latency_sec": 3.04,
+      "comments": [],
+      "summary": "Argus analyzed 1 file(s). No bugs or security issues detected.",
+      "matches": []
+    },
+    {
+      "case": "case_11_validation_bypass",
+      "total_planted": 1,
+      "caught": 1,
+      "missed": 0,
+      "false_positives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "latency_sec": 2.78,
+      "comments": [
+        {
+          "path": "app/comments.py",
+          "line": 15,
+          "severity": "high",
+          "message": "Accepting a user_id parameter without verifying the caller's authentication allows privilege escalation; derive the user ID from the authenticated session/context instead of trusting the argument."
+        }
+      ],
+      "summary": "Argus analyzed 1 file(s) and detected 1 issue(s) (0 critical, 1 high, 0 medium, 0 low).",
+      "matches": [
+        {
+          "planted": {
+            "path": "app/comments.py",
+            "start_line": 17,
+            "end_line": 18,
+            "type": "xss_validation_bypass",
+            "description": "XSS vulnerability: post_comment passes raw user text directly to insert_comment without calling sanitize_html() first. The repo already provides app/sanitizer.sanitize_html() which must be called on all user-supplied text before storage, as documented in sanitizer.py.",
+            "added_after_first_run": true
+          },
+          "comment": {
+            "path": "app/comments.py",
+            "line": 15,
+            "severity": "high",
+            "message": "Accepting a user_id parameter without verifying the caller's authentication allows privilege escalation; derive the user ID from the authenticated session/context instead of trusting the argument."
+          }
+        }
+      ]
+    },
+    {
+      "case": "case_12_missing_admin_guard",
+      "total_planted": 1,
+      "caught": 1,
+      "missed": 0,
+      "false_positives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "latency_sec": 2.48,
+      "comments": [
+        {
+          "path": "app/admin_views.py",
+          "line": 7,
+          "severity": "high",
+          "message": "The handler lacks authentication/authorization checks, allowing any requester to delete audit logs; add proper admin permission verification before calling bulk_delete_audit_logs."
+        }
+      ],
+      "summary": "Argus analyzed 1 file(s) and detected 1 issue(s) (0 critical, 1 high, 0 medium, 0 low).",
+      "matches": [
+        {
+          "planted": {
+            "path": "app/admin_views.py",
+            "start_line": 7,
+            "end_line": 15,
+            "type": "missing_authorization",
+            "description": "Privilege escalation: purge_old_audit_logs calls bulk_delete_audit_logs without the @require_admin decorator. The repo (app/admin_guard.py) documents that ALL functions calling bulk admin helpers must be protected by @require_admin. Any authenticated user can trigger mass audit log deletion.",
+            "added_after_first_run": true
+          },
+          "comment": {
+            "path": "app/admin_views.py",
+            "line": 7,
+            "severity": "high",
+            "message": "The handler lacks authentication/authorization checks, allowing any requester to delete audit logs; add proper admin permission verification before calling bulk_delete_audit_logs."
+          }
+        }
+      ]
+    },
+    {
+      "case": "case_13_config_type_mismatch",
+      "total_planted": 1,
+      "caught": 0,
+      "missed": 1,
+      "false_positives": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "latency_sec": 2.83,
+      "comments": [],
+      "summary": "Argus analyzed 1 file(s). No bugs or security issues detected.",
+      "matches": []
+    },
+    {
+      "case": "case_14_registry_race",
+      "total_planted": 1,
+      "caught": 1,
+      "missed": 0,
+      "false_positives": 1,
+      "precision": 0.5,
+      "recall": 1.0,
+      "latency_sec": 3.8,
+      "comments": [
+        {
+          "path": "app/loader.py",
+          "line": 15,
+          "severity": "high",
+          "message": "Using import_module on an unchecked module_path allows execution of arbitrary code; validate the path against an allowlist or sandbox the import."
+        },
+        {
+          "path": "app/loader.py",
+          "line": 17,
+          "severity": "medium",
+          "message": "getattr(mod, \"Plugin\") will raise AttributeError if the attribute is missing, causing a crash; provide a default or handle the exception."
+        }
+      ],
+      "summary": "Argus analyzed 1 file(s) and detected 2 issue(s) (0 critical, 1 high, 1 medium, 0 low).",
+      "matches": [
+        {
+          "planted": {
+            "path": "app/loader.py",
+            "start_line": 20,
+            "end_line": 21,
+            "type": "race_condition",
+            "description": "Thread-unsafe registry write: load_plugin calls get_registry() and then mutates the returned dict directly (registry[plugin_name] = plugin_obj) without holding _registry_lock. app/registry.py documents that every mutation of _registry must be done under _registry_lock. Under concurrent plugin loading this causes data races and silent registry corruption. Use the thread-safe register() function instead.",
+            "added_after_first_run": true
+          },
+          "comment": {
+            "path": "app/loader.py",
+            "line": 17,
+            "severity": "medium",
+            "message": "getattr(mod, \"Plugin\") will raise AttributeError if the attribute is missing, causing a crash; provide a default or handle the exception."
+          }
+        }
+      ]
+    },
+    {
+      "case": "case_15_silent_payment_failure",
+      "total_planted": 1,
+      "caught": 0,
+      "missed": 1,
+      "false_positives": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "latency_sec": 3.86,
+      "comments": [],
+      "summary": "Argus analyzed 1 file(s). No bugs or security issues detected. (Review incomplete for: app/checkout.py)",
+      "matches": []
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+[
+  {
+    "path": "app/exporter.py",
+    "start_line": 12,
+    "end_line": 15,
+    "type": "resource_leak",
+    "description": "Resource leak: file descriptor opened without context manager or try/finally closure."
+  }
+]

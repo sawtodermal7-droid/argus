@@ -1,0 +1,10 @@
+[
+  {
+    "path": "app/comments.py",
+    "start_line": 17,
+    "end_line": 18,
+    "type": "xss_validation_bypass",
+    "description": "XSS vulnerability: post_comment passes raw user text directly to insert_comment without calling sanitize_html() first. The repo already provides app/sanitizer.sanitize_html() which must be called on all user-supplied text before storage, as documented in sanitizer.py.",
+    "added_after_first_run": true
+  }
+]

@@ -1,0 +1,13 @@
+--- a/app/pagination.py
++++ b/app/pagination.py
+@@ -9,3 +9,10 @@ def get_page_items(items: Sequence[Any], page: int, page_size: int) -> list[Any
+     return list(items[start:end])
++
++
++def summarize_items(items: Sequence[dict[str, Any]]) -> list[str]:
++    results = []
++    # Off-by-one: range(len(items) + 1) raises IndexError on items[len(items)]
++    for i in range(len(items) + 1):
++        item = items[i]
++        results.append(f"{i}: {item.get('name', 'unknown')}")
++    return results
