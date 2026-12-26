@@ -79,7 +79,7 @@ async def test_webhook_rejects_bad_signatures(
 
 @pytest.mark.xfail(
     strict=True,
-    reason="known limitation: webhook handler has no maximum request body size limit (accepts 5 MB payloads)",
+    reason="known limitation: default max_webhook_body_bytes is 25 MiB (matching GitHub's 25 MB limit), so a 5 MB payload is accepted",
 )
 @pytest.mark.asyncio
 async def test_webhook_rejects_huge_body(
@@ -126,46 +126,11 @@ async def test_webhook_rejects_non_object_or_non_utf8_json(
 @pytest.mark.parametrize(
     "label,payload",
     [
-        pytest.param(
-            "pr_number_bool_true",
-            _pr_payload(pr_number=True),
-            marks=pytest.mark.xfail(
-                strict=True,
-                reason="known limitation: webhook payload validator accepts bool as int for pull_request.number",
-            ),
-        ),
-        pytest.param(
-            "pr_number_bool_false",
-            _pr_payload(pr_number=False),
-            marks=pytest.mark.xfail(
-                strict=True,
-                reason="known limitation: webhook payload validator accepts bool as int for pull_request.number",
-            ),
-        ),
-        pytest.param(
-            "pr_number_negative",
-            _pr_payload(pr_number=-1),
-            marks=pytest.mark.xfail(
-                strict=True,
-                reason="known limitation: webhook payload validator does not enforce positive int4 bounds on pull_request.number",
-            ),
-        ),
-        pytest.param(
-            "pr_number_zero",
-            _pr_payload(pr_number=0),
-            marks=pytest.mark.xfail(
-                strict=True,
-                reason="known limitation: webhook payload validator does not enforce positive int4 bounds on pull_request.number",
-            ),
-        ),
-        pytest.param(
-            "pr_number_int4_overflow",
-            _pr_payload(pr_number=10**20),
-            marks=pytest.mark.xfail(
-                strict=True,
-                reason="known limitation: webhook payload validator does not enforce int4 bounds on pull_request.number",
-            ),
-        ),
+        ("pr_number_bool_true", _pr_payload(pr_number=True)),
+        ("pr_number_bool_false", _pr_payload(pr_number=False)),
+        ("pr_number_negative", _pr_payload(pr_number=-1)),
+        ("pr_number_zero", _pr_payload(pr_number=0)),
+        ("pr_number_int4_overflow", _pr_payload(pr_number=10**20)),
         ("pr_number_string", _pr_payload(pr_number="7")),
         ("pr_number_null", _pr_payload(pr_number=None)),
         ("repo_null", _pr_payload(repo=None)),
@@ -173,38 +138,10 @@ async def test_webhook_rejects_non_object_or_non_utf8_json(
         ("repo_whitespace", _pr_payload(repo="   ")),
         ("sha_null", _pr_payload(sha=None)),
         ("sha_int", _pr_payload(sha=999)),
-        pytest.param(
-            "sha_too_long_41",
-            _pr_payload(sha="a" * 41),
-            marks=pytest.mark.xfail(
-                strict=True,
-                reason="known limitation: webhook payload validator does not validate 40-char hex format for head.sha",
-            ),
-        ),
-        pytest.param(
-            "sha_not_hex",
-            _pr_payload(sha="not-a-valid-sha"),
-            marks=pytest.mark.xfail(
-                strict=True,
-                reason="known limitation: webhook payload validator does not validate 40-char hex format for head.sha",
-            ),
-        ),
-        pytest.param(
-            "installation_bool",
-            _pr_payload(installation_id=True),
-            marks=pytest.mark.xfail(
-                strict=True,
-                reason="known limitation: webhook payload validator accepts bool as int for installation.id",
-            ),
-        ),
-        pytest.param(
-            "installation_int4_overflow",
-            _pr_payload(installation_id=10**20),
-            marks=pytest.mark.xfail(
-                strict=True,
-                reason="known limitation: webhook payload validator does not enforce int4 bounds on installation.id",
-            ),
-        ),
+        ("sha_too_long_41", _pr_payload(sha="a" * 41)),
+        ("sha_not_hex", _pr_payload(sha="not-a-valid-sha")),
+        ("installation_bool", _pr_payload(installation_id=True)),
+        ("installation_int4_overflow", _pr_payload(installation_id=10**20)),
     ],
 )
 async def test_webhook_rejects_malformed_field_types_and_bounds(
@@ -224,10 +161,6 @@ async def test_webhook_rejects_malformed_field_types_and_bounds(
     )
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="known limitation: non-string pull_request action causes TypeError (unhashable dict) and 500",
-)
 @pytest.mark.asyncio
 async def test_webhook_rejects_action_non_string_unhandled(
     adv_pg_client: AsyncClient, adv_settings: Settings
@@ -242,10 +175,6 @@ async def test_webhook_rejects_action_non_string_unhandled(
     assert resp.status_code in (200, 400), f"got {resp.status_code}: {resp.text}"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="known limitation: webhook handler does not validate X-GitHub-Delivery length <= 64 before Postgres insert",
-)
 @pytest.mark.asyncio
 async def test_webhook_long_delivery_id_on_postgres(
     adv_pg_client: AsyncClient, adv_settings: Settings
@@ -265,10 +194,6 @@ async def test_webhook_long_delivery_id_on_postgres(
     )
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="known limitation: webhook handler does not validate repository.full_name length <= 255 before Postgres insert",
-)
 @pytest.mark.asyncio
 async def test_webhook_long_repo_name_on_postgres(
     adv_pg_client: AsyncClient, adv_settings: Settings
@@ -331,10 +256,6 @@ async def test_runs_list_odd_limit_values(
     )
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="known limitation: webhook handler commits status=queued and returns 202 when app.state.queue is None",
-)
 @pytest.mark.asyncio
 async def test_webhook_returns_503_when_queue_is_none(
     adv_settings: Settings,
@@ -379,3 +300,87 @@ async def test_webhook_detects_enqueue_job_returning_none(
     assert resp.status_code != 202, (
         f"API returned 202 queued even though enqueue_job('1') returned None: {resp.json()}"
     )
+
+
+@pytest.mark.asyncio
+async def test_webhook_rejects_body_over_configured_limit_with_413(
+    adv_settings: Settings,
+    adv_pg_db: tuple[AsyncEngine, async_sessionmaker[AsyncSession]],
+    adv_redis: ArqRedis,
+) -> None:
+    """Requests over max_webhook_body_bytes return 413 (both Content-Length and streamed)."""
+    engine, sessionmaker = adv_pg_db
+    small_limit_settings = adv_settings.model_copy(
+        update={"max_webhook_body_bytes": 512}
+    )
+    app = create_app(
+        settings=small_limit_settings,
+        queue=adv_redis,
+        engine=engine,
+        sessionmaker=sessionmaker,
+    )
+    transport = ASGITransport(app=app, raise_app_exceptions=False)
+    async with AsyncClient(transport=transport, base_url="http://testserver") as client:
+        # 1. Oversized with Content-Length header
+        oversized = _pr_payload(sha="d" * 40)
+        oversized["padding"] = "x" * 1024
+        body = json.dumps(oversized).encode()
+        resp = await client.post(
+            "/webhooks/github",
+            content=body,
+            headers=_signed_headers(adv_settings.github_webhook_secret, body),
+        )
+        assert resp.status_code == 413
+
+        # 2. Oversized streamed body without Content-Length header
+        read_chunks = 0
+
+        async def chunk_gen() -> Any:
+            nonlocal read_chunks
+            for _ in range(10):
+                read_chunks += 1
+                yield b"x" * 256
+
+        headers = {
+            "Content-Type": "application/json",
+            "X-GitHub-Event": "pull_request",
+            "X-GitHub-Delivery": uuid.uuid4().hex,
+            "X-Hub-Signature-256": "sha256=" + "0" * 64,
+        }
+        resp_stream = await client.post(
+            "/webhooks/github", content=chunk_gen(), headers=headers
+        )
+        assert resp_stream.status_code == 413
+        assert read_chunks < 10
+
+        # 3. Valid body under limit succeeds
+        small_body = json.dumps(_pr_payload(sha="e" * 40)).encode()
+        assert len(small_body) <= 512
+        resp_ok = await client.post(
+            "/webhooks/github",
+            content=small_body,
+            headers=_signed_headers(
+                adv_settings.github_webhook_secret, small_body
+            ),
+        )
+        assert resp_ok.status_code == 202
+
+
+@pytest.mark.asyncio
+async def test_webhook_default_limit_is_25_mib(
+    adv_pg_client: AsyncClient, adv_settings: Settings
+) -> None:
+    """Default max_webhook_body_bytes matches GitHub's 25 MB limit and fast-rejects >25 MiB."""
+    assert adv_settings.max_webhook_body_bytes == 25 * 1024 * 1024
+    headers = {
+        "Content-Type": "application/json",
+        "X-GitHub-Event": "pull_request",
+        "X-GitHub-Delivery": uuid.uuid4().hex,
+        "X-Hub-Signature-256": "sha256=" + "0" * 64,
+        "Content-Length": str(25 * 1024 * 1024 + 1),
+    }
+    resp = await adv_pg_client.post(
+        "/webhooks/github", content=b"{}", headers=headers
+    )
+    assert resp.status_code == 413
+

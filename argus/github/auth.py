@@ -7,7 +7,11 @@ from typing import Optional
 import httpx
 import jwt
 
-from argus.github.errors import PermanentGitHubError, RetryableGitHubError
+from argus.github.errors import (
+    PermanentGitHubError,
+    RetryableGitHubError,
+    parse_retry_after,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -78,6 +82,10 @@ class GitHubAuth:
                 f"Failed to encode GitHub App JWT: {exc}"
             ) from exc
 
+    def invalidate_token(self, installation_id: int) -> None:
+        """Drop a cached installation token so the next fetch requests a fresh one."""
+        self._token_cache.pop(installation_id, None)
+
     async def get_installation_token(self, installation_id: int) -> str:
         """Exchange App JWT for an installation access token, caching until 5 mins before expiry."""
         now = datetime.now(timezone.utc)
@@ -106,11 +114,7 @@ class GitHubAuth:
 
         # Handle rate limits and errors
         if response.status_code in (429, 500, 502, 503, 504):
-            retry_after = (
-                int(response.headers["Retry-After"])
-                if "Retry-After" in response.headers
-                else None
-            )
+            retry_after = parse_retry_after(response.headers.get("Retry-After"))
             raise RetryableGitHubError(
                 f"GitHub token exchange failed ({response.status_code}): {response.text}",
                 status_code=response.status_code,

@@ -172,10 +172,6 @@ async def test_groq_timeout_should_be_retryable_in_worker(
         assert final_run.error is not None and "timed out" in final_run.error.lower()
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="known limitation: Retry-After HTTP-date header parsing not implemented (expects integer seconds)",
-)
 def test_github_client_retry_after_http_date_header() -> None:
     """HTTP-date Retry-After headers (RFC 9110) must not crash with ValueError."""
     client = GitHubClient(token="ghs_test")
@@ -184,8 +180,222 @@ def test_github_client_retry_after_http_date_header() -> None:
         headers={"Retry-After": "Wed, 21 Oct 2015 07:28:00 GMT"},
         text="Too Many Requests",
     )
-    with pytest.raises(RetryableGitHubError):
+    with pytest.raises(RetryableGitHubError) as exc:
         client._check_response(resp)
+    assert exc.value.retry_after == 0
+
+
+def test_parse_retry_after_variants() -> None:
+    from datetime import datetime, timedelta, timezone
+    from email.utils import format_datetime
+    from argus.github.errors import parse_retry_after
+
+    assert parse_retry_after("12") == 12
+    assert parse_retry_after(" 0 ") == 0
+    assert parse_retry_after("Wed, 21 Oct 2015 07:28:00 GMT") == 0
+    future = format_datetime(
+        datetime.now(timezone.utc) + timedelta(seconds=30), usegmt=True
+    )
+    parsed_future = parse_retry_after(future)
+    assert parsed_future is not None and 20 <= parsed_future <= 35
+    assert parse_retry_after("not-a-date") is None
+    assert parse_retry_after(None) is None
+
+
+@pytest.mark.asyncio
+async def test_worker_refreshes_cached_token_on_401_and_retries_once(
+    adv_pg_db: tuple[AsyncEngine, async_sessionmaker[AsyncSession]],
+) -> None:
+    """When a cached installation token triggers 401, worker drops it, fetches a fresh one, and retries once."""
+    from datetime import datetime, timedelta, timezone
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric import rsa
+    from argus.queue.worker import review_pull_request
+
+    _, sessionmaker = adv_pg_db
+    sha = "f" * 40
+    async with sessionmaker() as session:
+        run = ReviewRun(
+            repo_full_name="octocat/token-refresh",
+            pr_number=26,
+            head_sha=sha,
+            installation_id=42,
+            status=RunStatus.QUEUED,
+        )
+        session.add(run)
+        await session.commit()
+        run_id = run.id
+
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    pem = key.private_bytes(
+        encoding=serialization.Encoding.PEM,
+        format=serialization.PrivateFormat.PKCS8,
+        encryption_algorithm=serialization.NoEncryption(),
+    ).decode("utf-8")
+
+    token_calls = 0
+    seen_auth_headers: list[str] = []
+    posted_reviews = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal token_calls, posted_reviews
+        if request.url.path == "/app/installations/42/access_tokens":
+            token_calls += 1
+            expires = (datetime.now(timezone.utc) + timedelta(minutes=60)).strftime(
+                "%Y-%m-%dT%H:%M:%SZ"
+            )
+            return httpx.Response(
+                201, json={"token": f"ghs_fresh_{token_calls}", "expires_at": expires}
+            )
+        auth_hdr = request.headers.get("Authorization", "")
+        seen_auth_headers.append(auth_hdr)
+        if auth_hdr == "Bearer ghs_stale":
+            return httpx.Response(401, json={"message": "Bad credentials"})
+        if request.url.path == "/repos/octocat/token-refresh/pulls/26":
+            return httpx.Response(
+                200, json={"draft": False, "title": "PR", "head": {"sha": sha}}
+            )
+        if request.url.path == "/repos/octocat/token-refresh/pulls/26/files":
+            return httpx.Response(
+                200,
+                json=[
+                    {
+                        "filename": "app/main.py",
+                        "status": "modified",
+                        "patch": "@@ -1 +1 @@\n+x = 1",
+                    }
+                ],
+            )
+        if request.url.path == f"/repos/octocat/token-refresh/tarball/{sha}":
+            return httpx.Response(200, content=b"")
+        if request.url.path == "/repos/octocat/token-refresh/pulls/26/reviews":
+            posted_reviews += 1
+            return httpx.Response(200, json={"id": 4242, "state": "COMMENTED"})
+        return httpx.Response(404)
+
+    transport = httpx.MockTransport(handler)
+    original_async_client = httpx.AsyncClient
+
+    def mock_async_client(*args: Any, **kwargs: Any) -> httpx.AsyncClient:
+        kwargs["transport"] = transport
+        return original_async_client(*args, **kwargs)
+
+    auth = GitHubAuth(
+        app_id="12345",
+        private_key_pem=pem,
+        api_base_url="https://api.github.com",
+    )
+    # Pre-seed stale token in cache (valid expiry window so cache is used first)
+    auth._token_cache[42] = (
+        "ghs_stale",
+        datetime.now(timezone.utc) + timedelta(minutes=30),
+    )
+
+    with patch("argus.github.client.httpx.AsyncClient", side_effect=mock_async_client):
+        with patch("argus.github.auth.httpx.AsyncClient", side_effect=mock_async_client):
+            await review_pull_request(
+                {
+                    "job_try": 1,
+                    "session_factory": sessionmaker,
+                    "github_auth": auth,
+                    "embedder": FakeEmbedder(),
+                    "llm": FakeGroqClient(),
+                },
+                run_id,
+            )
+
+    assert token_calls == 1
+    assert "Bearer ghs_stale" in seen_auth_headers
+    assert "Bearer ghs_fresh_1" in seen_auth_headers
+    assert posted_reviews == 1
+    async with sessionmaker() as session:
+        completed = await session.get(ReviewRun, run_id)
+        assert completed is not None
+        assert completed.status == RunStatus.COMPLETED
+        assert completed.github_review_id == 4242
+
+
+@pytest.mark.asyncio
+async def test_worker_401_twice_marks_failed_without_looping(
+    adv_pg_db: tuple[AsyncEngine, async_sessionmaker[AsyncSession]],
+) -> None:
+    """If GitHub still returns 401 after refreshing once, mark the run failed without infinite retries."""
+    from datetime import datetime, timedelta, timezone
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric import rsa
+    from argus.queue.worker import review_pull_request
+
+    _, sessionmaker = adv_pg_db
+    sha = "a" * 40
+    async with sessionmaker() as session:
+        run = ReviewRun(
+            repo_full_name="octocat/token-always-401",
+            pr_number=27,
+            head_sha=sha,
+            installation_id=43,
+            status=RunStatus.QUEUED,
+        )
+        session.add(run)
+        await session.commit()
+        run_id = run.id
+
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    pem = key.private_bytes(
+        encoding=serialization.Encoding.PEM,
+        format=serialization.PrivateFormat.PKCS8,
+        encryption_algorithm=serialization.NoEncryption(),
+    ).decode("utf-8")
+
+    token_calls = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal token_calls
+        if request.url.path == "/app/installations/43/access_tokens":
+            token_calls += 1
+            expires = (datetime.now(timezone.utc) + timedelta(minutes=60)).strftime(
+                "%Y-%m-%dT%H:%M:%SZ"
+            )
+            return httpx.Response(
+                201, json={"token": f"ghs_bad_{token_calls}", "expires_at": expires}
+            )
+        return httpx.Response(401, json={"message": "Bad credentials"})
+
+    transport = httpx.MockTransport(handler)
+    original_async_client = httpx.AsyncClient
+
+    def mock_async_client(*args: Any, **kwargs: Any) -> httpx.AsyncClient:
+        kwargs["transport"] = transport
+        return original_async_client(*args, **kwargs)
+
+    auth = GitHubAuth(
+        app_id="12345",
+        private_key_pem=pem,
+        api_base_url="https://api.github.com",
+    )
+    auth._token_cache[43] = (
+        "ghs_stale",
+        datetime.now(timezone.utc) + timedelta(minutes=30),
+    )
+
+    with patch("argus.github.client.httpx.AsyncClient", side_effect=mock_async_client):
+        with patch("argus.github.auth.httpx.AsyncClient", side_effect=mock_async_client):
+            await review_pull_request(
+                {
+                    "job_try": 1,
+                    "session_factory": sessionmaker,
+                    "github_auth": auth,
+                    "embedder": FakeEmbedder(),
+                    "llm": FakeGroqClient(),
+                },
+                run_id,
+            )
+
+    assert token_calls == 1
+    async with sessionmaker() as session:
+        failed = await session.get(ReviewRun, run_id)
+        assert failed is not None
+        assert failed.status == RunStatus.FAILED
+        assert "401" in (failed.error or "")
 
 
 @pytest.mark.asyncio

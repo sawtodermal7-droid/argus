@@ -84,6 +84,11 @@ class Settings(BaseSettings):
         default="",
         description="API key required for protected endpoints (X-API-Key)",
     )
+    max_webhook_body_bytes: int = Field(
+        default=25 * 1024 * 1024,
+        ge=1,
+        description="Maximum webhook request body size in bytes (default 25 MiB, matching GitHub's 25 MB webhook limit)",
+    )
     max_patch_size: int = Field(
         default=20000,
         description="Maximum character length of a diff patch before skipping file",

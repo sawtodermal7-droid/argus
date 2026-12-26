@@ -29,6 +29,56 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 
 ALLOWED_PR_ACTIONS = {"opened", "reopened", "synchronize", "ready_for_review"}
+MAX_DELIVERY_ID_LENGTH = 64
+MAX_EVENT_TYPE_LENGTH = 64
+MAX_ACTION_LENGTH = 64
+MAX_REPO_NAME_LENGTH = 255
+
+
+async def _read_limited_body(request: Request, max_bytes: int) -> bytes:
+    """Read request body up to max_bytes, raising 413 before buffering oversized bodies."""
+    content_length_raw = request.headers.get("Content-Length")
+    if content_length_raw is not None:
+        try:
+            content_length = int(content_length_raw.strip())
+        except ValueError:
+            raise HTTPException(
+                status_code=400, detail="Invalid Content-Length header"
+            )
+        if content_length < 0:
+            raise HTTPException(
+                status_code=400, detail="Invalid Content-Length header"
+            )
+        if content_length > max_bytes:
+            raise HTTPException(
+                status_code=413,
+                detail=f"Webhook payload exceeds maximum allowed size ({max_bytes} bytes)",
+            )
+
+    chunks: list[bytes] = []
+    total = 0
+    async for chunk in request.stream():
+        if not chunk:
+            continue
+        total += len(chunk)
+        if total > max_bytes:
+            raise HTTPException(
+                status_code=413,
+                detail=f"Webhook payload exceeds maximum allowed size ({max_bytes} bytes)",
+            )
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+
+def _safe_repo_name(payload: dict[str, Any]) -> Optional[str]:
+    """Extract repository.full_name for audit logging when it fits the DB column."""
+    repo = payload.get("repository")
+    if not isinstance(repo, dict):
+        return None
+    name = repo.get("full_name")
+    if isinstance(name, str) and len(name) <= MAX_REPO_NAME_LENGTH:
+        return name
+    return None
 
 
 class ReviewRunResponse(BaseModel):
@@ -113,7 +163,9 @@ async def github_webhook(
     """
     settings = request.app.state.settings
     signature_header = request.headers.get("X-Hub-Signature-256")
-    body_bytes = await request.body()
+    body_bytes = await _read_limited_body(
+        request, settings.max_webhook_body_bytes
+    )
 
     # Step 1: Verify HMAC signature (fail closed, 401 on failure)
     if not verify_github_signature(
@@ -123,9 +175,14 @@ async def github_webhook(
 
     # Step 2: Validate delivery ID header
     delivery_id = request.headers.get("X-GitHub-Delivery")
-    if not delivery_id:
+    if not delivery_id or not delivery_id.strip():
         raise HTTPException(
             status_code=400, detail="Missing X-GitHub-Delivery header"
+        )
+    if len(delivery_id) > MAX_DELIVERY_ID_LENGTH:
+        raise HTTPException(
+            status_code=400,
+            detail=f"X-GitHub-Delivery header exceeds {MAX_DELIVERY_ID_LENGTH} characters",
         )
 
     # Step 3: Parse raw JSON body
@@ -138,8 +195,13 @@ async def github_webhook(
         raise HTTPException(status_code=400, detail="Payload must be a JSON object")
 
     event_type = request.headers.get("X-GitHub-Event")
-    if not event_type:
+    if not event_type or not event_type.strip():
         raise HTTPException(status_code=400, detail="Missing X-GitHub-Event header")
+    if len(event_type) > MAX_EVENT_TYPE_LENGTH:
+        raise HTTPException(
+            status_code=400,
+            detail=f"X-GitHub-Event header exceeds {MAX_EVENT_TYPE_LENGTH} characters",
+        )
 
     # Layer (a): Check delivery_id before any processing
     stmt = select(WebhookEvent).where(WebhookEvent.delivery_id == delivery_id)
@@ -169,16 +231,11 @@ async def github_webhook(
 
     # Step 4: Answer "ping" events
     if event_type == "ping":
-        repo_name = (
-            payload.get("repository", {}).get("full_name")
-            if isinstance(payload.get("repository"), dict)
-            else None
-        )
         ping_event = WebhookEvent(
             delivery_id=delivery_id,
             event_type="ping",
             action=None,
-            repo_full_name=repo_name,
+            repo_full_name=_safe_repo_name(payload),
             payload=payload,
         )
         session.add(ping_event)
@@ -193,18 +250,14 @@ async def github_webhook(
 
     # Step 5: Ignore every event except pull_request
     if event_type != "pull_request":
-        repo_name = (
-            payload.get("repository", {}).get("full_name")
-            if isinstance(payload.get("repository"), dict)
-            else None
-        )
+        raw_action = payload.get("action")
         ignored_event = WebhookEvent(
             delivery_id=delivery_id,
             event_type=event_type,
-            action=payload.get("action")
-            if isinstance(payload.get("action"), str)
+            action=raw_action[:MAX_ACTION_LENGTH]
+            if isinstance(raw_action, str)
             else None,
-            repo_full_name=repo_name,
+            repo_full_name=_safe_repo_name(payload),
             payload=payload,
         )
         session.add(ignored_event)
@@ -225,17 +278,16 @@ async def github_webhook(
 
     # Step 6: Filter pull_request actions
     action = payload.get("action")
-    if action not in ALLOWED_PR_ACTIONS:
-        repo_name = (
-            payload.get("repository", {}).get("full_name")
-            if isinstance(payload.get("repository"), dict)
-            else None
+    if not isinstance(action, str):
+        raise HTTPException(
+            status_code=400, detail="Invalid pull_request.action string"
         )
+    if action not in ALLOWED_PR_ACTIONS:
         ignored_event = WebhookEvent(
             delivery_id=delivery_id,
             event_type=event_type,
-            action=str(action) if action else None,
-            repo_full_name=repo_name,
+            action=action[:MAX_ACTION_LENGTH] if action else None,
+            repo_full_name=_safe_repo_name(payload),
             payload=payload,
         )
         session.add(ignored_event)
@@ -308,30 +360,39 @@ async def github_webhook(
             existing_run.error = None
             existing_run.updated_at = datetime.now(timezone.utc)
             queue = getattr(request.app.state, "queue", None)
-            if queue is not None:
-                try:
-                    # Clear any finished arq result marker so the same job id can be enqueued again.
-                    if hasattr(queue, "delete"):
-                        await queue.delete(
-                            f"{result_key_prefix}{existing_run.id}"
-                        )
-                    await _enqueue_review_job(queue, existing_run.id)
-                    await session.commit()
-                except Exception as exc:
-                    logger.error(
-                        "Failed to re-enqueue job for run %s: %s",
-                        existing_run.id,
-                        exc,
-                    )
-                    existing_run.status = RunStatus.ENQUEUE_FAILED
-                    existing_run.error = f"Enqueue failure: {exc}"
-                    await session.commit()
-                    raise HTTPException(
-                        status_code=503,
-                        detail="Failed to enqueue review run in background queue",
-                    )
-            else:
+            if queue is None:
+                logger.error(
+                    "Queue unavailable while re-enqueueing run %s",
+                    existing_run.id,
+                )
+                existing_run.status = RunStatus.ENQUEUE_FAILED
+                existing_run.error = "Enqueue failure: queue unavailable"
                 await session.commit()
+                raise HTTPException(
+                    status_code=503,
+                    detail="Background queue is unavailable",
+                )
+            try:
+                # Clear any finished arq result marker so the same job id can be enqueued again.
+                if hasattr(queue, "delete"):
+                    await queue.delete(
+                        f"{result_key_prefix}{existing_run.id}"
+                    )
+                await _enqueue_review_job(queue, existing_run.id)
+                await session.commit()
+            except Exception as exc:
+                logger.error(
+                    "Failed to re-enqueue job for run %s: %s",
+                    existing_run.id,
+                    exc,
+                )
+                existing_run.status = RunStatus.ENQUEUE_FAILED
+                existing_run.error = f"Enqueue failure: {exc}"
+                await session.commit()
+                raise HTTPException(
+                    status_code=503,
+                    detail="Failed to enqueue review run in background queue",
+                )
             return JSONResponse(
                 status_code=202,
                 content={"status": "queued", "run_id": existing_run.id},
@@ -382,8 +443,14 @@ async def github_webhook(
                 detail="Failed to enqueue review run in background queue",
             )
     else:
-        # If no queue is configured, commit run as queued
+        logger.error("Queue unavailable while enqueuing run %s", new_run.id)
+        new_run.status = RunStatus.ENQUEUE_FAILED
+        new_run.error = "Enqueue failure: queue unavailable"
         await session.commit()
+        raise HTTPException(
+            status_code=503,
+            detail="Background queue is unavailable",
+        )
 
     return JSONResponse(
         status_code=202,

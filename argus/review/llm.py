@@ -14,6 +14,8 @@ import re
 from typing import Any, Optional, Protocol
 import httpx
 
+from argus.github.errors import parse_retry_after
+
 logger = logging.getLogger(__name__)
 
 # Models that require reasoning_format="parsed" when JSON mode is requested.
@@ -115,10 +117,14 @@ class GroqClient:
             response = await self._client.post(self.base_url, headers=headers, json=payload)
             if response.status_code == 429:
                 retry_after_hdr = response.headers.get("Retry-After")
-                try:
-                    retry_after = float(retry_after_hdr) if retry_after_hdr else 4.0
-                except (ValueError, TypeError):
-                    retry_after = 4.0
+                parsed_retry = parse_retry_after(retry_after_hdr)
+                if parsed_retry is not None:
+                    retry_after = float(parsed_retry)
+                else:
+                    try:
+                        retry_after = float(retry_after_hdr) if retry_after_hdr else 4.0
+                    except (ValueError, TypeError):
+                        retry_after = 4.0
                 try:
                     err_msg = response.json().get("error", {}).get("message", "")
                     m = re.search(r"try again in ([\d\.]+)s", err_msg)
@@ -137,11 +143,7 @@ class GroqClient:
 
         assert response is not None
         if response.status_code in (429, 500, 502, 503, 504):
-            retry_after = (
-                int(response.headers["Retry-After"])
-                if "Retry-After" in response.headers
-                else None
-            )
+            retry_after = parse_retry_after(response.headers.get("Retry-After"))
             raise RetryableGroqError(
                 f"Groq API error ({response.status_code}): {response.text}",
                 status_code=response.status_code,

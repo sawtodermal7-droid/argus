@@ -176,6 +176,7 @@ Settings are defined in `argus/config.py`:
 |`MAX\_DIFF\_TOKENS\_PER\_CALL`|`3000`|Hunk-split budget per LLM call|
 |`MAX\_COMMENTS\_PER\_REVIEW`|`15`|Cap on inline comments posted per review|
 |`API\_KEY`|`""`|Required as `X-API-Key` for `/runs`; fail-closed if empty|
+|`MAX\_WEBHOOK\_BODY\_BYTES`|`26214400`|Maximum webhook request body size in bytes (25 MiB, matching GitHub's 25 MB limit)|
 |`MAX\_PATCH\_SIZE`|`20000`|Skip files whose patch exceeds this character length|
 |`MAX\_INDEX\_FILES`|`500`|Cap on files indexed per commit|
 |`JOB\_TIMEOUT`|`900`|Background job timeout in seconds (15 minutes)|
@@ -211,7 +212,7 @@ Services started:
 
 ### 3\. Running Tests
 
-`pytest -q` runs 72 isolated unit tests (in-memory SQLite and fakes) plus 66 adversarial tests under `tests/adversarial/` (using isolated PostgreSQL `argus_adversarial_test` and Redis DB 15; skipped automatically when Postgres or Redis is unavailable). Latest verified run: `122 passed, 16 xfailed` (`pytest -q`).
+`pytest -q` runs 72 isolated unit tests (in-memory SQLite and fakes) plus 71 adversarial tests under `tests/adversarial/` (using isolated PostgreSQL `argus_adversarial_test` and Redis DB 15; skipped automatically when Postgres or Redis is unavailable). Latest verified run: `141 passed, 2 xfailed` (`pytest -q`).
 
 ```bash
 pytest -q
@@ -287,12 +288,6 @@ curl -H "X-API-Key: your\_secret\_internal\_api\_key" http://localhost:8000/runs
 2. **Small benchmark**: `eval/results.multi.json` covers 15 small, synthetic cases (each repository has only 1–2 small files). It shows that retrieved context helps on cross-file contract bugs, **not** search ranking quality on large real-world codebases.
 3. **Explicit cross-file rules**: The cross-file cases state the relevant rule explicitly in comments or docstrings, which makes them easier than real code.
 4. **Narrow duplicate-review window on cancellation or crash**: If a job is cancelled, times out, or the worker process is killed *after* `client.post\_review(...)` succeeds on GitHub and *before* `github\_review\_id` is saved to PostgreSQL, `review\_runs.github\_review\_id` remains `NULL`, so a retry or re-enqueue could post a duplicate review (marked `xfail(strict=True)` in `tests/adversarial/test_state_and_concurrency.py`).
-5. **Webhook body size and header/field validation gaps** (marked `xfail(strict=True)` in `tests/adversarial/test_webhooks_and_api.py`):
-   * No maximum request body size limit (e.g., accepts 5 MB payloads instead of returning `413`).
-   * `X-GitHub-Delivery` length (`<= 64`) and `repository.full_name` length (`<= 255`) are not validated before PostgreSQL insert (`500` on overflow).
-   * `pull_request.action` non-string values (e.g., a dict) raise `TypeError` (`500`).
-   * `pull_request.number` and `installation.id` do not reject `bool` values or enforce positive `int4` bounds (`<= 2,147,483,647`), and `head.sha` is not validated as 40-char hex.
-   * When `app.state.queue` is `None`, the webhook handler still commits `status = "queued"` and returns `202` instead of `503`.
-6. **HTTP-date `Retry-After` headers** (`tests/adversarial/test_llm_and_failures.py`, marked `xfail(strict=True)`): `GitHubClient` and `GitHubAuth` parse `Retry-After` only as integer seconds, raising `ValueError` on RFC 9110 HTTP-date values.
-7. **Single LLM provider and non-conversational reviews**: Reviews call only Groq (`openai/gpt-oss-120b`) with no fallback provider, and Argus posts one review per commit without responding to follow-up review comment threads.
+5. **Default 25 MiB webhook body limit vs. 5 MB adversarial test**: `MAX\_WEBHOOK\_BODY\_BYTES` defaults to `25 * 1024 * 1024` bytes (25 MiB) to match GitHub's documented 25 MB webhook payload limit so real events are not rejected; bodies over the configured limit are rejected with `413` before full buffering or parsing. Because the default is 25 MiB, `test\_webhook\_rejects\_huge\_body` (which sends a 5 MB payload under defaults) remains `xfail(strict=True)`.
+6. **Single LLM provider and non-conversational reviews**: Reviews call only Groq (`openai/gpt-oss-120b`) with no fallback provider, and Argus posts one review per commit without responding to follow-up review comment threads.
 

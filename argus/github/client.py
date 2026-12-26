@@ -4,7 +4,11 @@ import logging
 from typing import Any, Optional
 import httpx
 
-from argus.github.errors import PermanentGitHubError, RetryableGitHubError
+from argus.github.errors import (
+    PermanentGitHubError,
+    RetryableGitHubError,
+    parse_retry_after,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -42,11 +46,7 @@ class GitHubClient:
             return
 
         status = response.status_code
-        retry_after = (
-            int(response.headers["Retry-After"])
-            if "Retry-After" in response.headers
-            else None
-        )
+        retry_after = parse_retry_after(response.headers.get("Retry-After"))
 
         # 429 Too Many Requests or 5xx Server Errors
         if status in (429, 500, 502, 503, 504):

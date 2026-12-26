@@ -135,206 +135,269 @@ async def review_pull_request(ctx: dict[str, Any], run_id: int) -> None:
 
     # Step 2: Execute GitHub interaction and AI review flow
     client: GitHubClient | None = None
+    auth: GitHubAuth | None = None
     posted_github_review_id: int | None = None
+    using_injected_client = ctx.get("github_client") is not None
     try:
         # Check test hook
         await execute_review_placeholder(ctx, run_id)
 
-        # GitHub client initialization
-        client = ctx.get("github_client")
-        if client is None:
-            if not installation_id:
-                logger.warning(
-                    "ReviewRun %s has no installation_id; cannot authenticate with GitHub App",
-                    run_id,
-                )
-                async with session_factory() as session:
-                    run = await session.get(ReviewRun, run_id)
-                    if run:
-                        run.status = RunStatus.COMPLETED
-                        run.updated_at = datetime.now(timezone.utc)
-                        await session.commit()
-                return
+        # GitHub client initialization & single retry on HTTP 401 by refreshing cached token
+        for auth_attempt in range(2):
+            token_acquired = False
+            try:
+                client = ctx.get("github_client")
+                if client is None:
+                    if not installation_id:
+                        logger.warning(
+                            "ReviewRun %s has no installation_id; cannot authenticate with GitHub App",
+                            run_id,
+                        )
+                        async with session_factory() as session:
+                            run = await session.get(ReviewRun, run_id)
+                            if run:
+                                run.status = RunStatus.COMPLETED
+                                run.updated_at = datetime.now(timezone.utc)
+                                await session.commit()
+                        return
 
-            auth: GitHubAuth = ctx.get("github_auth") or GitHubAuth(
-                app_id=settings.github_app_id,
-                private_key_path=settings.github_private_key_path,
-            )
-            token = await auth.get_installation_token(installation_id)
-            client = GitHubClient(token=token)
-
-        # Fetch PR metadata
-        pr_info = await client.get_pull_request(repo_full_name, pr_number)
-        if pr_info.get("draft"):
-            logger.info("PR %s#%s is draft. Skipping review.", repo_full_name, pr_number)
-            async with session_factory() as session:
-                run = await session.get(ReviewRun, run_id)
-                if run:
-                    run.status = RunStatus.COMPLETED
-                    run.updated_at = datetime.now(timezone.utc)
-                    await session.commit()
-            return
-
-        # Fetch PR files and filter reviewable files
-        files = await client.get_pull_request_files(repo_full_name, pr_number)
-        reviewable = filter_reviewable_files(
-            files, max_patch_size=settings.max_patch_size
-        )
-        reviewable_names = {f["filename"] for f in reviewable}
-        skipped_files = [
-            f["filename"] for f in files if f["filename"] not in reviewable_names
-        ]
-        if not reviewable:
-            logger.info(
-                "PR %s#%s has no reviewable files. Skipping review.",
-                repo_full_name,
-                pr_number,
-            )
-            async with session_factory() as session:
-                run = await session.get(ReviewRun, run_id)
-                if run:
-                    run.status = RunStatus.COMPLETED
-                    run.updated_at = datetime.now(timezone.utc)
-                    await session.commit()
-            return
-
-        # Step 3: Index codebase at head commit before review
-        embedder: Embedder = ctx.get("embedder") or FastEmbedEmbedder()
-        async with session_factory() as session:
-            await index_repo_commit(
-                repo=repo_full_name,
-                commit_sha=head_sha,
-                session=session,
-                github_client=client,
-                embedder=embedder,
-                max_files=settings.max_index_files,
-            )
-
-        # Step 4: Execute 3-node LangGraph review flow
-        llm: LLMClient = ctx.get("llm") or (
-            GroqClient(api_key=settings.groq_api_key, model=settings.groq_model)
-            if settings.groq_api_key
-            else FakeGroqClient()
-        )
-        rate_limiter = ctx.get("rate_limiter") or (
-            RedisRateLimiter(
-                redis_client=ctx.get("redis"),
-                max_requests_per_minute=settings.groq_requests_per_minute,
-                max_tokens_per_minute=settings.groq_tokens_per_minute,
-            )
-            if ctx.get("redis")
-            else FakeRateLimiter()
-        )
-        cache = ctx.get("cache") or (
-            RedisReviewCache(redis_client=ctx.get("redis"))
-            if ctx.get("redis")
-            else FakeReviewCache()
-        )
-
-        async with session_factory() as session:
-            graph_output = await review_diff(
-                files=reviewable,
-                repo=repo_full_name,
-                commit_sha=head_sha,
-                pr_number=pr_number,
-                session=session,
-                embedder=embedder,
-                llm=llm,
-                rate_limiter=rate_limiter,
-                cache=cache,
-                max_diff_tokens_per_call=settings.max_diff_tokens_per_call,
-            )
-
-        # Step 5: Filter comments to valid diff lines
-        raw_comments = graph_output.get("comments", [])
-        file_patches = {f["filename"]: f.get("patch", "") for f in reviewable}
-        valid_comments: list[dict[str, Any]] = []
-
-        for comment in raw_comments:
-            c_path = comment.get("path")
-            c_line = comment.get("line")
-            patch = file_patches.get(c_path)
-            if patch and c_line:
-                commentable_lines = parse_diff_commentable_lines(patch)
-                if c_line in commentable_lines:
-                    valid_comments.append(comment)
-                else:
-                    logger.warning(
-                        "Dropping comment for %s at line %s: not in diff hunks",
-                        c_path,
-                        c_line,
+                    if auth is None:
+                        auth = ctx.get("github_auth") or GitHubAuth(
+                            app_id=settings.github_app_id,
+                            private_key_path=settings.github_private_key_path,
+                        )
+                    token = await auth.get_installation_token(installation_id)
+                    token_acquired = True
+                    client = GitHubClient(
+                        token=token, base_url=auth.api_base_url
                     )
 
-        # Sort by severity (critical > high > medium > low)
-        valid_comments.sort(
-            key=lambda c: SEVERITY_RANK.get(c.get("severity", "low"), 5)
-        )
+                # Fetch PR metadata
+                pr_info = await client.get_pull_request(
+                    repo_full_name, pr_number
+                )
+                if pr_info.get("draft"):
+                    logger.info(
+                        "PR %s#%s is draft. Skipping review.",
+                        repo_full_name,
+                        pr_number,
+                    )
+                    async with session_factory() as session:
+                        run = await session.get(ReviewRun, run_id)
+                        if run:
+                            run.status = RunStatus.COMPLETED
+                            run.updated_at = datetime.now(timezone.utc)
+                            await session.commit()
+                    return
 
-        # Cap at max_comments_per_review
-        final_comments = valid_comments[: settings.max_comments_per_review]
-        failed_files = graph_output.get("failed_files", [])
-        dropped_count = len(raw_comments) - len(valid_comments)
+                # Fetch PR files and filter reviewable files
+                files = await client.get_pull_request_files(
+                    repo_full_name, pr_number
+                )
+                reviewable = filter_reviewable_files(
+                    files, max_patch_size=settings.max_patch_size
+                )
+                reviewable_names = {f["filename"] for f in reviewable}
+                skipped_files = [
+                    f["filename"]
+                    for f in files
+                    if f["filename"] not in reviewable_names
+                ]
+                if not reviewable:
+                    logger.info(
+                        "PR %s#%s has no reviewable files. Skipping review.",
+                        repo_full_name,
+                        pr_number,
+                    )
+                    async with session_factory() as session:
+                        run = await session.get(ReviewRun, run_id)
+                        if run:
+                            run.status = RunStatus.COMPLETED
+                            run.updated_at = datetime.now(timezone.utc)
+                            await session.commit()
+                    return
 
-        # Build summary strictly from the comments actually posted, failed files, and skipped files.
-        if final_comments:
-            crit = sum(1 for c in final_comments if c.get("severity") == "critical")
-            high = sum(1 for c in final_comments if c.get("severity") == "high")
-            med = sum(1 for c in final_comments if c.get("severity") == "medium")
-            low = sum(1 for c in final_comments if c.get("severity") == "low")
-            summary = (
-                f"Argus analyzed {len(reviewable)} file(s) and detected {len(final_comments)} issue(s) "
-                f"({crit} critical, {high} high, {med} medium, {low} low)."
-            )
-            if len(valid_comments) > len(final_comments):
-                summary += f" (Showing top {len(final_comments)} of {len(valid_comments)} valid comments.)"
-        elif failed_files or skipped_files:
-            summary = (
-                f"Argus analyzed {len(reviewable)} file(s) and posted 0 issue(s). "
-                "Not all files were reviewed."
-            )
-        elif dropped_count > 0:
-            summary = (
-                f"Argus analyzed {len(reviewable)} file(s) and posted 0 issue(s) "
-                f"({dropped_count} out-of-diff comment(s) filtered)."
-            )
-        else:
-            summary = (
-                f"Argus analyzed {len(reviewable)} file(s). "
-                "No bugs or security issues detected."
-            )
+                # Step 3: Index codebase at head commit before review
+                embedder: Embedder = ctx.get("embedder") or FastEmbedEmbedder()
+                async with session_factory() as session:
+                    await index_repo_commit(
+                        repo=repo_full_name,
+                        commit_sha=head_sha,
+                        session=session,
+                        github_client=client,
+                        embedder=embedder,
+                        max_files=settings.max_index_files,
+                    )
 
-        if failed_files:
-            summary += f" (Review incomplete for: {', '.join(failed_files)})"
-        if skipped_files:
-            preview = ", ".join(skipped_files[:10])
-            extra = (
-                f" (+{len(skipped_files) - 10} more)"
-                if len(skipped_files) > 10
-                else ""
-            )
-            summary += f" Skipped {len(skipped_files)} file(s): {preview}{extra}."
+                # Step 4: Execute 3-node LangGraph review flow
+                llm: LLMClient = ctx.get("llm") or (
+                    GroqClient(
+                        api_key=settings.groq_api_key, model=settings.groq_model
+                    )
+                    if settings.groq_api_key
+                    else FakeGroqClient()
+                )
+                rate_limiter = ctx.get("rate_limiter") or (
+                    RedisRateLimiter(
+                        redis_client=ctx.get("redis"),
+                        max_requests_per_minute=settings.groq_requests_per_minute,
+                        max_tokens_per_minute=settings.groq_tokens_per_minute,
+                    )
+                    if ctx.get("redis")
+                    else FakeRateLimiter()
+                )
+                cache = ctx.get("cache") or (
+                    RedisReviewCache(redis_client=ctx.get("redis"))
+                    if ctx.get("redis")
+                    else FakeReviewCache()
+                )
 
-        # Map graph comment schema ('message') to GitHub review API schema ('body')
-        github_comments = [
-            {
-                "path": c["path"],
-                "line": c["line"],
-                "side": c.get("side", "RIGHT"),
-                "body": c["message"],
-            }
-            for c in final_comments
-        ]
+                async with session_factory() as session:
+                    graph_output = await review_diff(
+                        files=reviewable,
+                        repo=repo_full_name,
+                        commit_sha=head_sha,
+                        pr_number=pr_number,
+                        session=session,
+                        embedder=embedder,
+                        llm=llm,
+                        rate_limiter=rate_limiter,
+                        cache=cache,
+                        max_diff_tokens_per_call=settings.max_diff_tokens_per_call,
+                    )
 
-        # Step 6: Post ONE review with summary and comments
-        review = await client.post_review(
-            repo=repo_full_name,
-            pr_number=pr_number,
-            commit_sha=head_sha,
-            summary=summary,
-            comments=github_comments,
-        )
-        github_review_id = review.get("id")
-        posted_github_review_id = github_review_id
+                # Step 5: Filter comments to valid diff lines
+                raw_comments = graph_output.get("comments", [])
+                file_patches = {
+                    f["filename"]: f.get("patch", "") for f in reviewable
+                }
+                valid_comments: list[dict[str, Any]] = []
+
+                for comment in raw_comments:
+                    c_path = comment.get("path")
+                    c_line = comment.get("line")
+                    patch = file_patches.get(c_path)
+                    if patch and c_line:
+                        commentable_lines = parse_diff_commentable_lines(patch)
+                        if c_line in commentable_lines:
+                            valid_comments.append(comment)
+                        else:
+                            logger.warning(
+                                "Dropping comment for %s at line %s: not in diff hunks",
+                                c_path,
+                                c_line,
+                            )
+
+                # Sort by severity (critical > high > medium > low)
+                valid_comments.sort(
+                    key=lambda c: SEVERITY_RANK.get(
+                        c.get("severity", "low"), 5
+                    )
+                )
+
+                # Cap at max_comments_per_review
+                final_comments = valid_comments[
+                    : settings.max_comments_per_review
+                ]
+                failed_files = graph_output.get("failed_files", [])
+                dropped_count = len(raw_comments) - len(valid_comments)
+
+                # Build summary strictly from the comments actually posted, failed files, and skipped files.
+                if final_comments:
+                    crit = sum(
+                        1
+                        for c in final_comments
+                        if c.get("severity") == "critical"
+                    )
+                    high = sum(
+                        1 for c in final_comments if c.get("severity") == "high"
+                    )
+                    med = sum(
+                        1
+                        for c in final_comments
+                        if c.get("severity") == "medium"
+                    )
+                    low = sum(
+                        1 for c in final_comments if c.get("severity") == "low"
+                    )
+                    summary = (
+                        f"Argus analyzed {len(reviewable)} file(s) and detected {len(final_comments)} issue(s) "
+                        f"({crit} critical, {high} high, {med} medium, {low} low)."
+                    )
+                    if len(valid_comments) > len(final_comments):
+                        summary += f" (Showing top {len(final_comments)} of {len(valid_comments)} valid comments.)"
+                elif failed_files or skipped_files:
+                    summary = (
+                        f"Argus analyzed {len(reviewable)} file(s) and posted 0 issue(s). "
+                        "Not all files were reviewed."
+                    )
+                elif dropped_count > 0:
+                    summary = (
+                        f"Argus analyzed {len(reviewable)} file(s) and posted 0 issue(s) "
+                        f"({dropped_count} out-of-diff comment(s) filtered)."
+                    )
+                else:
+                    summary = (
+                        f"Argus analyzed {len(reviewable)} file(s). "
+                        "No bugs or security issues detected."
+                    )
+
+                if failed_files:
+                    summary += (
+                        f" (Review incomplete for: {', '.join(failed_files)})"
+                    )
+                if skipped_files:
+                    preview = ", ".join(skipped_files[:10])
+                    extra = (
+                        f" (+{len(skipped_files) - 10} more)"
+                        if len(skipped_files) > 10
+                        else ""
+                    )
+                    summary += f" Skipped {len(skipped_files)} file(s): {preview}{extra}."
+
+                # Map graph comment schema ('message') to GitHub review API schema ('body')
+                github_comments = [
+                    {
+                        "path": c["path"],
+                        "line": c["line"],
+                        "side": c.get("side", "RIGHT"),
+                        "body": c["message"],
+                    }
+                    for c in final_comments
+                ]
+
+                # Step 6: Post ONE review with summary and comments
+                review = await client.post_review(
+                    repo=repo_full_name,
+                    pr_number=pr_number,
+                    commit_sha=head_sha,
+                    summary=summary,
+                    comments=github_comments,
+                )
+                github_review_id = review.get("id")
+                posted_github_review_id = github_review_id
+                break
+            except PermanentGitHubError as exc:
+                if (
+                    exc.status_code == 401
+                    and auth_attempt == 0
+                    and token_acquired
+                    and not using_injected_client
+                    and auth is not None
+                    and installation_id
+                    and posted_github_review_id is None
+                ):
+                    logger.warning(
+                        "GitHub returned 401 on ReviewRun %s; dropping cached token for installation %s and retrying once",
+                        run_id,
+                        installation_id,
+                    )
+                    auth.invalidate_token(installation_id)
+                    if client is not None:
+                        await client.close()
+                        client = None
+                    continue
+                raise
 
         # Step 7: Persist summary and result JSON on the ReviewRun
         async with session_factory() as session:
