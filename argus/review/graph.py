@@ -148,17 +148,96 @@ def split_diff_patch(patch: str, max_tokens: int = 3000) -> list[str]:
     return pieces or [patch]
 
 
+_QUERY_STOPWORDS = COMMON_KEYWORDS | {
+    "str",
+    "int",
+    "bool",
+    "float",
+    "bytes",
+    "list",
+    "dict",
+    "set",
+    "tuple",
+    "any",
+    "optional",
+    "union",
+    "sequence",
+    "type",
+    "object",
+    "the",
+    "and",
+    "with",
+    "not",
+    "len",
+    "app",
+    "src",
+    "added",
+    "module",
+    "file",
+    "files",
+    "http",
+    "handler",
+    "handlers",
+    "provides",
+    "wrapper",
+    "version",
+}
+
+
+def _extract_filtered_tokens(lines: list[str]) -> list[str]:
+    """Extract unique, non-stopword identifiers from code lines in order."""
+    tokens = re.findall(r"\b[A-Za-z_][A-Za-z0-9_]{2,}\b", "\n".join(lines))
+    seen: set[str] = set()
+    out: list[str] = []
+    for tok in tokens:
+        lower = tok.lower()
+        if lower in _QUERY_STOPWORDS or lower in seen:
+            continue
+        seen.add(lower)
+        out.append(lower)
+    return out
+
+
 def extract_query_from_diff(path: str, patch: str) -> str:
-    """Extract significant symbols and filename to build a search query for hybrid search."""
-    tokens = re.findall(r"\b[A-Za-z_][A-Za-z0-9_]{2,}\b", patch)
-    filtered = [
-        t.lower() for t in tokens if t.lower() not in COMMON_KEYWORDS
-    ]
-    # Unique top tokens preserving order
-    seen = set()
-    unique_tokens = [t for t in filtered if not (t in seen or seen.add(t))][:8]
-    basename = os.path.basename(path)
-    return f"{basename} {' '.join(unique_tokens)}"
+    """Extract significant identifiers from diff code lines for hybrid search."""
+    added_lines: list[str] = []
+    removed_lines: list[str] = []
+    context_lines: list[str] = []
+    for line in patch.splitlines():
+        if line.startswith(("diff --git ", "index ", "--- ", "+++ ", "@@ ")):
+            continue
+        if line.startswith("+"):
+            added_lines.append(line[1:])
+        elif line.startswith("-"):
+            removed_lines.append(line[1:])
+        else:
+            context_lines.append(line)
+
+    added_tokens = _extract_filtered_tokens(added_lines)
+    removed_tokens = _extract_filtered_tokens(removed_lines)
+    context_tokens = _extract_filtered_tokens(context_lines)
+
+    # Reserve room for both added and removed identifiers, then fill up to 10.
+    selected: list[str] = []
+    seen: set[str] = set()
+
+    def _add_up_to(candidates: list[str], limit: int) -> None:
+        for tok in candidates:
+            if len(selected) >= limit:
+                break
+            if tok not in seen:
+                seen.add(tok)
+                selected.append(tok)
+
+    _add_up_to(added_tokens, 6)
+    _add_up_to(removed_tokens, 10)
+    _add_up_to(added_tokens, 10)
+    _add_up_to(context_tokens, 10)
+
+    stem = os.path.splitext(os.path.basename(path))[0].lower()
+    if stem and stem not in seen and stem not in _QUERY_STOPWORDS:
+        selected.append(stem)
+    return " ".join(selected)
 
 
 def create_review_graph(

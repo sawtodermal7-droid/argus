@@ -49,6 +49,29 @@ def rrf_merge(
     return sorted(scores.items(), key=lambda item_score: item_score[1], reverse=True)
 
 
+_FTS_NOISE = {"py", "js", "ts", "tsx", "jsx", "go", "rs", "rb", "md"}
+
+
+def build_fts_or_query(query: str, max_terms: int = 16) -> str:
+    """Build a syntax-safe PostgreSQL OR tsquery string from arbitrary code/text.
+
+    Extracts only alphanumeric/underscore identifiers so code punctuation
+    (dots, parens, operators, quotes) can never trigger to_tsquery syntax errors.
+    """
+    raw_tokens = re.findall(r"[A-Za-z0-9_]+", query)
+    seen: set[str] = set()
+    terms: list[str] = []
+    for tok in raw_tokens:
+        lower = tok.lower()
+        if len(lower) < 2 or lower in _FTS_NOISE or lower in seen:
+            continue
+        seen.add(lower)
+        terms.append(lower)
+        if len(terms) >= max_terms:
+            break
+    return " | ".join(terms)
+
+
 async def hybrid_search(
     repo: str,
     commit_sha: str,
@@ -156,19 +179,23 @@ async def hybrid_search(
     )
     vec_chunks = (await session.scalars(vec_stmt)).all()
 
-    # 2. Postgres Full-Text Search Query
-    ts_query = func.plainto_tsquery("simple", query)
-    fts_stmt = (
-        select(CodeChunk)
-        .where(
-            CodeChunk.repo_full_name == repo,
-            CodeChunk.commit_sha == commit_sha,
-            CodeChunk.tsv.op("@@")(ts_query),
+    # 2. Postgres Full-Text Search Query (match ANY sanitized identifier, ranked by ts_rank)
+    or_query = build_fts_or_query(query)
+    if or_query:
+        ts_query = func.to_tsquery("simple", or_query)
+        fts_stmt = (
+            select(CodeChunk)
+            .where(
+                CodeChunk.repo_full_name == repo,
+                CodeChunk.commit_sha == commit_sha,
+                CodeChunk.tsv.op("@@")(ts_query),
+            )
+            .order_by(func.ts_rank(CodeChunk.tsv, ts_query).desc())
+            .limit(candidate_limit)
         )
-        .order_by(func.ts_rank(CodeChunk.tsv, ts_query).desc())
-        .limit(candidate_limit)
-    )
-    fts_chunks = (await session.scalars(fts_stmt)).all()
+        fts_chunks = (await session.scalars(fts_stmt)).all()
+    else:
+        fts_chunks = []
 
     # 3. Fuse ranked lists with RRF
     vec_ids = [c.id for c in vec_chunks]

@@ -12,6 +12,8 @@ from argus.github.diff import filter_reviewable_files
 from argus.indexing.embeddings import FakeEmbedder
 from argus.indexing.indexer import index_repo_commit
 from argus.indexing.repo_files import extract_repo_files
+from argus.indexing.search import build_fts_or_query, hybrid_search
+from argus.review.graph import extract_query_from_diff
 from tests.adversarial.conftest import RecordingGitHubClient, make_tarball
 
 
@@ -97,3 +99,114 @@ def test_diff_filter_renames_and_deletions() -> None:
     ]
     kept = filter_reviewable_files(files)
     assert [f["filename"] for f in kept] == ["app/new_name.py"]
+
+
+@pytest.mark.asyncio
+async def test_hybrid_search_fts_or_matching_ranking_and_symbol_safety_on_postgres(
+    adv_pg_db: tuple[AsyncEngine, async_sessionmaker[AsyncSession]],
+) -> None:
+    """FTS matches ANY extracted identifier, ranks multi-term matches first, and ignores code symbols.
+
+    With plainto_tsquery (AND semantics), a realistic diff query containing a new symbol or
+    filename not present in the target chunk returns 0 FTS matches, so identical-embedding
+    chunks cannot be distinguished by FTS.
+    """
+    _, sessionmaker = adv_pg_db
+    repo = "octocat/fts-or-test"
+    sha = "a" * 40
+    embedder = FakeEmbedder()
+    # Give all chunks the exact same embedding so vector cosine distance ties and FTS ranking decides.
+    shared_vec = [0.1] * 384
+
+    async with sessionmaker() as session:
+        session.add_all(
+            [
+                CodeChunk(
+                    repo_full_name=repo,
+                    commit_sha=sha,
+                    path="app/unrelated.py",
+                    start_line=1,
+                    end_line=5,
+                    content="def health():\n    return {'ok': True}\n",
+                    embedding=shared_vec,
+                ),
+                CodeChunk(
+                    repo_full_name=repo,
+                    commit_sha=sha,
+                    path="app/partial.py",
+                    start_line=1,
+                    end_line=5,
+                    content="def helper():\n    return sanitize_html\n",
+                    embedding=shared_vec,
+                ),
+                CodeChunk(
+                    repo_full_name=repo,
+                    commit_sha=sha,
+                    path="app/sanitizer.py",
+                    start_line=1,
+                    end_line=10,
+                    content=(
+                        "def sanitize_html(text: str) -> str:\n"
+                        "    # Always call sanitize_html before insert_comment\n"
+                        "    return text.replace('<', '&lt;')\n"
+                    ),
+                    embedding=shared_vec,
+                ),
+            ]
+        )
+        await session.commit()
+
+        # Realistic diff query: includes symbols present in sanitizer.py AND diff-only symbols
+        # (comments_view) plus code punctuation that would break raw to_tsquery.
+        patch = (
+            "--- a/app/comments.py\n"
+            "+++ b/app/comments.py\n"
+            "@@ -10,2 +10,4 @@\n"
+            "+def comments_view(raw_text: str):\n"
+            "+    # foo.bar() & | ! () [] {} : * ' \"\n"
+            "+    return insert_comment(sanitize_html(raw_text))\n"
+        )
+        query = extract_query_from_diff("app/comments.py", patch)
+        # Also append raw code-symbol noise directly to verify build_fts_or_query safety.
+        noisy_query = f"{query} foo.bar() & | ! () [] {{}} : * ' \""
+
+        # Verify FTS directly: matches ANY term, excludes unrelated.py, and ranks sanitizer.py #1.
+        from sqlalchemy import func, select
+        or_q = build_fts_or_query(noisy_query)
+        ts_query = func.to_tsquery("simple", or_q)
+        fts_rows = (
+            await session.scalars(
+                select(CodeChunk)
+                .where(
+                    CodeChunk.repo_full_name == repo,
+                    CodeChunk.commit_sha == sha,
+                    CodeChunk.tsv.op("@@")(ts_query),
+                )
+                .order_by(func.ts_rank(CodeChunk.tsv, ts_query).desc())
+            )
+        ).all()
+        assert [r.path for r in fts_rows] == ["app/sanitizer.py", "app/partial.py"]
+
+        results = await hybrid_search(
+            repo=repo,
+            commit_sha=sha,
+            query=noisy_query,
+            session=session,
+            embedder=embedder,
+            limit=5,
+        )
+        assert len(results) == 3
+        # sanitizer.py gets vec rank 3 (1/63) + fts rank 1 (1/61) > unrelated.py (1/61 + 0).
+        assert results[0].path == "app/sanitizer.py"
+
+        # Pure punctuation query must not trigger a tsquery syntax error.
+        assert build_fts_or_query("() [] {} ! | & : ' \" *") == ""
+        punct_results = await hybrid_search(
+            repo=repo,
+            commit_sha=sha,
+            query="() [] {} ! | & : ' \" *",
+            session=session,
+            embedder=embedder,
+            limit=5,
+        )
+        assert len(punct_results) == 3

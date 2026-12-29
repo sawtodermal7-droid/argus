@@ -7,6 +7,7 @@ from argus.indexing.embeddings import FakeEmbedder
 from argus.review.cache import FakeReviewCache
 from argus.review.graph import (
     estimate_tokens,
+    extract_query_from_diff,
     review_diff,
     split_diff_patch,
 )
@@ -264,3 +265,30 @@ def test_comment_filtering_severity_sorting_and_capping() -> None:
     assert len(capped) == 2
     assert capped[0]["severity"] == "critical"
     assert capped[1]["severity"] == "high"
+
+
+def test_extract_query_from_diff_includes_removed_calls() -> None:
+    """Removed (-) lines are included in the search query while preserving room for added (+) terms."""
+    delete_only_patch = (
+        "--- a/app/routes.py\n"
+        "+++ b/app/routes.py\n"
+        "@@ -10,4 +10,3 @@\n"
+        " def delete_user(user_id: int):\n"
+        "-    require_admin_permission(user_id)\n"
+        "     return db_delete(user_id)\n"
+    )
+    query = extract_query_from_diff("app/routes.py", delete_only_patch)
+    assert "require_admin_permission" in query.split()
+
+    mixed_patch = (
+        "--- a/app/checkout.py\n"
+        "+++ b/app/checkout.py\n"
+        "@@ -1,5 +1,10 @@\n"
+        "+alpha_one()\n+beta_two()\n+gamma_three()\n+delta_four()\n"
+        "+epsilon_five()\n+zeta_six()\n+eta_seven()\n+theta_eight()\n"
+        "-verify_csrf_token(request)\n"
+    )
+    mixed_query = extract_query_from_diff("app/checkout.py", mixed_patch)
+    terms = mixed_query.split()
+    assert "verify_csrf_token" in terms
+    assert "alpha_one" in terms
