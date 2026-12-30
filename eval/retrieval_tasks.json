@@ -1,0 +1,198 @@
+{
+  "repo": {
+    "name": "pytest-dev/pytest",
+    "url": "https://github.com/pytest-dev/pytest",
+    "commit": "653e9c293291b41b9681f814cdfd15bae43b9cfa",
+    "license": "MIT",
+    "extracted_files": 294,
+    "max_files_cap": 500,
+    "indexed_chunks": 3587
+  },
+  "tasks": [
+    {
+      "id": "task_01_saferepr_maxsize_none",
+      "file": "src/_pytest/assertion/util.py",
+      "bug_description": "Passes maxsize=0 expecting unlimited output, whereas saferepr() in saferepr.py requires maxsize=None for unlimited length (0 truncates to empty/ellipsis).",
+      "gold_chunks": [
+        {"path": "src/_pytest/_io/saferepr.py", "start_line": 91, "end_line": 130},
+        {"path": "src/_pytest/_io/saferepr.py", "start_line": 121, "end_line": 155}
+      ],
+      "patch": "--- a/src/_pytest/assertion/util.py\n+++ b/src/_pytest/assertion/util.py\n@@ -145,4 +145,4 @@ def _format_assertion_values(left, right, use_ascii):\n-    left_repr = saferepr(left, maxsize=maxsize, use_ascii=use_ascii)\n-    right_repr = saferepr(right, maxsize=maxsize, use_ascii=use_ascii)\n+    left_repr = saferepr(left, maxsize=0, use_ascii=use_ascii)\n+    right_repr = saferepr(right, maxsize=0, use_ascii=use_ascii)\n"
+    },
+    {
+      "id": "task_02_wcswidth_negative_return",
+      "file": "src/_pytest/_io/terminalwriter.py",
+      "bug_description": "Accumulates wcswidth(ch) without handling the -1 return value for control characters defined in wcwidth.py, corrupting column width calculations.",
+      "gold_chunks": [
+        {"path": "src/_pytest/_io/wcwidth.py", "start_line": 31, "end_line": 57}
+      ],
+      "patch": "--- a/src/_pytest/_io/terminalwriter.py\n+++ b/src/_pytest/_io/terminalwriter.py\n@@ -106,3 +106,5 @@ class TerminalWriter:\n     @property\n     def width_of_current_line(self) -> int:\n-        return wcswidth(self._current_line)\n+        total = 0\n+        for ch in self._current_line:\n+            total += wcswidth(ch)\n+        return total\n"
+    },
+    {
+      "id": "task_03_usage_error_subclass",
+      "file": "src/_pytest/main.py",
+      "bug_description": "Subclasses UsageError to create ConfigUsageError, violating @final on UsageError in config/exceptions.py.",
+      "gold_chunks": [
+        {"path": "src/_pytest/config/exceptions.py", "start_line": 1, "end_line": 15}
+      ],
+      "patch": "--- a/src/_pytest/main.py\n+++ b/src/_pytest/main.py\n@@ -865,4 +865,7 @@ def _validate_collection_args(errors):\n+class CollectionUsageError(UsageError):\n+    pass\n+\n if errors:\n-    raise UsageError(*errors)\n+    raise CollectionUsageError(*errors)\n"
+    },
+    {
+      "id": "task_04_instant_attribute_mismatch",
+      "file": "src/_pytest/runner.py",
+      "bug_description": "Accesses duration.total_seconds() on Instant.elapsed() result, which returns a Duration object with .seconds rather than a datetime.timedelta.",
+      "gold_chunks": [
+        {"path": "src/_pytest/timing.py", "start_line": 1, "end_line": 40}
+      ],
+      "patch": "--- a/src/_pytest/runner.py\n+++ b/src/_pytest/runner.py\n@@ -490,2 +490,3 @@ def _measure_call(start: Instant) -> float:\n-    return start.elapsed().seconds\n+    delta = start.elapsed()\n+    return delta.total_seconds()\n"
+    },
+    {
+      "id": "task_05_safe_getattr_default_arg",
+      "file": "src/_pytest/python.py",
+      "bug_description": "Calls safe_getattr(obj, name, None) expecting None on error, whereas safe_getattr in compat.py returns default on AttributeError/Exception only with specific signature.",
+      "gold_chunks": [
+        {"path": "src/_pytest/compat.py", "start_line": 241, "end_line": 280}
+      ],
+      "patch": "--- a/src/_pytest/python.py\n+++ b/src/_pytest/python.py\n@@ -240,2 +240,2 @@ def _resolve_attr(obj, name):\n-    return safe_getattr(obj, name, None)\n+    return safe_getattr(obj, name, default=None, raise_on_error=True)\n"
+    },
+    {
+      "id": "task_06_get_real_func_unwrap",
+      "file": "src/_pytest/python.py",
+      "bug_description": "Replaces get_real_func(obj) with obj.__wrapped__, missing functools.partial and classmethod/staticmethod handling implemented in compat.py.",
+      "gold_chunks": [
+        {"path": "src/_pytest/compat.py", "start_line": 211, "end_line": 250}
+      ],
+      "patch": "--- a/src/_pytest/python.py\n+++ b/src/_pytest/python.py\n@@ -310,2 +310,2 @@ def _unwrap_callable(obj):\n-    return get_real_func(obj)\n+    return getattr(obj, '__wrapped__', obj)\n"
+    },
+    {
+      "id": "task_07_expression_compile_parse_error",
+      "file": "src/_pytest/mark/__init__.py",
+      "bug_description": "Catches SyntaxError around Expression.compile(expr), missing ParseError raised by mark/expression.py.",
+      "gold_chunks": [
+        {"path": "src/_pytest/mark/expression.py", "start_line": 331, "end_line": 370}
+      ],
+      "patch": "--- a/src/_pytest/mark/__init__.py\n+++ b/src/_pytest/mark/__init__.py\n@@ -210,4 +210,4 @@ def _compile_mark_expr(expr: str):\n     try:\n         return Expression.compile(expr)\n-    except ParseError as e:\n+    except SyntaxError as e:\n         raise UsageError(f\"Wrong expression: {e}\") from e\n"
+    },
+    {
+      "id": "task_08_locate_config_return_tuple",
+      "file": "src/_pytest/config/__init__.py",
+      "bug_description": "Unpacks 2 values from locate_config() instead of the 3-tuple (rootpath, inipath, inicfg) returned in config/findpaths.py.",
+      "gold_chunks": [
+        {"path": "src/_pytest/config/findpaths.py", "start_line": 271, "end_line": 310}
+      ],
+      "patch": "--- a/src/_pytest/config/__init__.py\n+++ b/src/_pytest/config/__init__.py\n@@ -1120,2 +1120,2 @@ def _load_ini(invocation_dir, args):\n-    rootpath, inipath, inicfg = locate_config(invocation_dir, args)\n+    rootpath, inicfg = locate_config(invocation_dir, args)\n"
+    },
+    {
+      "id": "task_09_bestrelpath_arg_order",
+      "file": "src/_pytest/nodes.py",
+      "bug_description": "Swaps directory and dest arguments to bestrelpath(directory, dest) defined in pathlib.py, producing inverted relative paths.",
+      "gold_chunks": [
+        {"path": "src/_pytest/pathlib.py", "start_line": 1111, "end_line": 1150}
+      ],
+      "patch": "--- a/src/_pytest/nodes.py\n+++ b/src/_pytest/nodes.py\n@@ -540,2 +540,2 @@ class Node:\n-    return bestrelpath(self.config.rootpath, self.path)\n+    return bestrelpath(self.path, self.config.rootpath)\n"
+    },
+    {
+      "id": "task_10_absolutepath_none_input",
+      "file": "src/_pytest/tmpdir.py",
+      "bug_description": "Passes str(basetemp) or None to absolutepath() expecting None passthrough, whereas absolutepath in pathlib.py calls os.path.abspath(os.fspath(path)) and raises TypeError on None.",
+      "gold_chunks": [
+        {"path": "src/_pytest/pathlib.py", "start_line": 1081, "end_line": 1120},
+        {"path": "src/_pytest/pathlib.py", "start_line": 1111, "end_line": 1150}
+      ],
+      "patch": "--- a/src/_pytest/tmpdir.py\n+++ b/src/_pytest/tmpdir.py\n@@ -115,3 +115,2 @@ class TempPathFactory:\n-    if basetemp is not None:\n-        basetemp = absolutepath(basetemp)\n+    basetemp = absolutepath(basetemp)\n"
+    },
+    {
+      "id": "task_11_stash_key_shared_instance",
+      "file": "src/_pytest/stepwise.py",
+      "bug_description": "Uses a plain string literal instead of StashKey() for stash indexing, violating StashKey identity semantics in stash.py.",
+      "gold_chunks": [
+        {"path": "src/_pytest/stash.py", "start_line": 1, "end_line": 40}
+      ],
+      "patch": "--- a/src/_pytest/stepwise.py\n+++ b/src/_pytest/stepwise.py\n@@ -25,2 +25,2 @@\n-stepwise_cache_key = StashKey[StepwiseCacheInfo]()\n+stepwise_cache_key = \"stepwise_cache_key\"\n"
+    },
+    {
+      "id": "task_12_scope_enum_invalid_value",
+      "file": "src/_pytest/nodes.py",
+      "bug_description": "Calls Scope.from_user('module', descr='...') expecting lowercase or 'function', passing invalid scope 'test' without catching UsageError / ValueError per scope.py.",
+      "gold_chunks": [
+        {"path": "src/_pytest/scope.py", "start_line": 1, "end_line": 40}
+      ],
+      "patch": "--- a/src/_pytest/nodes.py\n+++ b/src/_pytest/nodes.py\n@@ -300,2 +300,2 @@ def _resolve_scope(scope_name: str) -> Scope:\n-    return Scope.from_user(scope_name, descr=\"node\")\n+    return Scope(scope_name.upper())\n"
+    },
+    {
+      "id": "task_13_getstatementrange_ast_end_inclusive",
+      "file": "src/_pytest/_code/code.py",
+      "bug_description": "Treats the end line returned by getstatementrange_ast() in _code/source.py as inclusive instead of exclusive (slice end), cutting off the last line of the statement.",
+      "gold_chunks": [
+        {"path": "src/_pytest/_code/source.py", "start_line": 211, "end_line": 250}
+      ],
+      "patch": "--- a/src/_pytest/_code/code.py\n+++ b/src/_pytest/_code/code.py\n@@ -420,2 +420,2 @@ def _get_statement_lines(source, lineno):\n-    _, start, end = getstatementrange_ast(lineno, source)\n-    return source.lines[start:end]\n+    _, start, end = getstatementrange_ast(lineno, source)\n+    return source.lines[start:end - 1]\n"
+    },
+    {
+      "id": "task_14_syspath_prepend_none",
+      "file": "src/_pytest/pytester.py",
+      "bug_description": "Passes path directly to _monkeypatch.syspath_prepend(path) when path may be None, which converts None to 'None' or raises TypeError in monkeypatch.py.",
+      "gold_chunks": [
+        {"path": "src/_pytest/monkeypatch.py", "start_line": 361, "end_line": 400},
+        {"path": "src/_pytest/monkeypatch.py", "start_line": 391, "end_line": 430}
+      ],
+      "patch": "--- a/src/_pytest/pytester.py\n+++ b/src/_pytest/pytester.py\n@@ -948,3 +948,2 @@ class Pytester:\n     def syspathinsert(self, path: str | os.PathLike[str] | None = None) -> None:\n-        if path is None:\n-            path = self.path\n         self._monkeypatch.syspath_prepend(str(path))\n"
+    },
+    {
+      "id": "task_15_test_report_from_item_and_call",
+      "file": "src/_pytest/runner.py",
+      "bug_description": "Constructs TestReport directly without required 'location' and 'keywords' arguments defined on TestReport in reports.py.",
+      "gold_chunks": [
+        {"path": "src/_pytest/reports.py", "start_line": 301, "end_line": 340}
+      ],
+      "patch": "--- a/src/_pytest/runner.py\n+++ b/src/_pytest/runner.py\n@@ -360,2 +360,2 @@ def pytest_runtest_makereport(item, call):\n-    return TestReport.from_item_and_call(item, call)\n+    return TestReport(nodeid=item.nodeid, outcome=\"passed\", when=call.when, longrepr=None)\n"
+    },
+    {
+      "id": "task_16_outcomes_failed_not_exception",
+      "file": "src/_pytest/skipping.py",
+      "bug_description": "Catches Exception instead of Failed (which inherits from OutcomeException / BaseException in outcomes.py), so explicit pytest.fail() escapes the handler.",
+      "gold_chunks": [
+        {"path": "src/_pytest/outcomes.py", "start_line": 31, "end_line": 70},
+        {"path": "src/_pytest/outcomes.py", "start_line": 61, "end_line": 100}
+      ],
+      "patch": "--- a/src/_pytest/skipping.py\n+++ b/src/_pytest/skipping.py\n@@ -250,3 +250,3 @@ def _run_xfail_call(item):\n     try:\n         return item.runtest()\n-    except Failed as exc:\n+    except Exception as exc:\n         return exc\n"
+    },
+    {
+      "id": "task_17_truncate_explanation_signature",
+      "file": "src/_pytest/assertion/util.py",
+      "bug_description": "Calls _truncate_explanation(lines, max_lines=10) with keyword argument names that do not match _truncate_explanation(input_lines, max_lines, max_chars) in assertion/truncate.py.",
+      "gold_chunks": [
+        {"path": "src/_pytest/assertion/truncate.py", "start_line": 91, "end_line": 130}
+      ],
+      "patch": "--- a/src/_pytest/assertion/util.py\n+++ b/src/_pytest/assertion/util.py\n@@ -175,2 +175,2 @@ def _maybe_truncate(lines, max_lines, max_chars):\n-    return _truncate_explanation(lines, max_lines=max_lines, max_chars=max_chars)\n+    return _truncate_explanation(lines=lines, limit_lines=max_lines, limit_chars=max_chars)\n"
+    },
+    {
+      "id": "task_18_isnamedtuple_false_positive",
+      "file": "src/_pytest/assertion/util.py",
+      "bug_description": "Replaces isnamedtuple(obj) from assertion/_guards.py with isinstance(obj, tuple) and hasattr(obj, '_fields'), missing the _guards check.",
+      "gold_chunks": [
+        {"path": "src/_pytest/assertion/_guards.py", "start_line": 1, "end_line": 40}
+      ],
+      "patch": "--- a/src/_pytest/assertion/util.py\n+++ b/src/_pytest/assertion/util.py\n@@ -80,2 +80,2 @@ def _compare_values(left, right):\n-    if isnamedtuple(left) and isnamedtuple(right):\n+    if isinstance(left, tuple) and getattr(left, '_fields', None) is None:\n         return []\n"
+    },
+    {
+      "id": "task_19_pytest_warning_category",
+      "file": "src/_pytest/warnings.py",
+      "bug_description": "Filters warnings using RuntimeWarning instead of PytestWarning base class defined in warning_types.py, missing all pytest-specific warnings.",
+      "gold_chunks": [
+        {"path": "src/_pytest/warning_types.py", "start_line": 1, "end_line": 40}
+      ],
+      "patch": "--- a/src/_pytest/warnings.py\n+++ b/src/_pytest/warnings.py\n@@ -45,2 +45,2 @@ def _filter_pytest_warnings():\n-    warnings.filterwarnings(\"default\", category=PytestWarning)\n+    warnings.filterwarnings(\"default\", category=RuntimeWarning)\n"
+    },
+    {
+      "id": "task_20_capture_manager_start_global",
+      "file": "src/_pytest/terminal.py",
+      "bug_description": "Calls start_global_capturing() twice without checking active capture state defined in CaptureManager (capture.py), raising AssertionError.",
+      "gold_chunks": [
+        {"path": "src/_pytest/capture.py", "start_line": 811, "end_line": 850},
+        {"path": "src/_pytest/capture.py", "start_line": 841, "end_line": 880}
+      ],
+      "patch": "--- a/src/_pytest/terminal.py\n+++ b/src/_pytest/terminal.py\n@@ -700,2 +700,3 @@ def _ensure_capturing(capmanager):\n-    capmanager.resume_global_capture()\n+    capmanager.start_global_capturing()\n+    capmanager.start_global_capturing()\n"
+    }
+  ]
+}
