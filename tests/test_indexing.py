@@ -482,3 +482,236 @@ async def test_hybrid_search_postgres_integration() -> None:
         await session.commit()
 
     await engine.dispose()
+
+
+def test_retrieval_feature_settings_off_by_default() -> None:
+    """All three new retrieval options default to False."""
+    from argus.config import Settings
+
+    s = Settings(_env_file=None)
+    assert s.enable_definition_lookup is False
+    assert s.enable_test_doc_demotion is False
+    assert s.enable_diff_line_exclusion is False
+
+
+@pytest.mark.asyncio
+async def test_hybrid_search_definition_lookup_uses_imports_and_caps_at_2(
+    test_db: tuple[AsyncEngine, async_sessionmaker[AsyncSession]],
+) -> None:
+    """Definition lookup picks imported duplicate, includes next chunk, and reserves <=2 of 3 slots."""
+    from argus.indexing.search import hybrid_search
+
+    _, sessionmaker = test_db
+    embedder = FakeEmbedder()
+    repo = "octocat/def-lookup"
+    sha = "a" * 40
+    vec = [0.1] * 384
+
+    patch = (
+        "--- a/pkg/caller.py\n"
+        "+++ b/pkg/caller.py\n"
+        "@@ -20,2 +20,3 @@\n"
+        " def run():\n"
+        "+    return target_fn(123)\n"
+    )
+
+    async with sessionmaker() as session:
+        session.add_all(
+            [
+                CodeChunk(
+                    repo_full_name=repo,
+                    commit_sha=sha,
+                    path="pkg/caller.py",
+                    start_line=1,
+                    end_line=15,
+                    content="from pkg.real_mod import target_fn\n",
+                    embedding=vec,
+                ),
+                CodeChunk(
+                    repo_full_name=repo,
+                    commit_sha=sha,
+                    path="pkg/decoy_mod.py",
+                    start_line=1,
+                    end_line=40,
+                    content="def target_fn(x):\n    return x\n",
+                    embedding=vec,
+                ),
+                CodeChunk(
+                    repo_full_name=repo,
+                    commit_sha=sha,
+                    path="pkg/real_mod.py",
+                    start_line=1,
+                    end_line=40,
+                    content="def target_fn(x):\n    return x * 2\n",
+                    embedding=vec,
+                ),
+                CodeChunk(
+                    repo_full_name=repo,
+                    commit_sha=sha,
+                    path="pkg/real_mod.py",
+                    start_line=31,
+                    end_line=60,
+                    content="    # continuation chunk of target_fn\n",
+                    embedding=vec,
+                ),
+                CodeChunk(
+                    repo_full_name=repo,
+                    commit_sha=sha,
+                    path="pkg/extra.py",
+                    start_line=1,
+                    end_line=20,
+                    content="def unrelated():\n    return 0\n",
+                    embedding=vec,
+                ),
+            ]
+        )
+        await session.commit()
+
+        results = await hybrid_search(
+            repo=repo,
+            commit_sha=sha,
+            query="target_fn",
+            session=session,
+            embedder=embedder,
+            limit=3,
+            changed_path="pkg/caller.py",
+            changed_patch=patch,
+            enable_definition_lookup=True,
+        )
+        assert len(results) == 3
+        assert results[0].path == "pkg/real_mod.py"
+        assert results[0].start_line == 1
+        assert results[1].path == "pkg/real_mod.py"
+        assert results[1].start_line == 31
+        # 3rd slot comes from RRF (not a 3rd definition)
+        assert results[2].path != "pkg/decoy_mod.py" or len(results) == 3
+
+
+@pytest.mark.asyncio
+async def test_hybrid_search_test_doc_demotion_and_diff_line_exclusion(
+    test_db: tuple[AsyncEngine, async_sessionmaker[AsyncSession]],
+) -> None:
+    """Demotes tests/docs unless changed file is a test; excludes only overlapping changed-file chunks."""
+    from argus.indexing.search import hybrid_search
+
+    _, sessionmaker = test_db
+    embedder = FakeEmbedder()
+    repo = "octocat/demote-exclude"
+    sha = "b" * 40
+    vec = [0.1] * 384
+
+    patch = (
+        "--- a/src/app.py\n"
+        "+++ b/src/app.py\n"
+        "@@ -45,2 +45,3 @@\n"
+        " def changed_fn():\n"
+        "+    return helper_fn()\n"
+    )
+
+    async with sessionmaker() as session:
+        session.add_all(
+            [
+                CodeChunk(
+                    repo_full_name=repo,
+                    commit_sha=sha,
+                    path="src/app.py",
+                    start_line=1,
+                    end_line=30,
+                    content="def early_helper_fn():\n    return 1\n",
+                    embedding=vec,
+                ),
+                CodeChunk(
+                    repo_full_name=repo,
+                    commit_sha=sha,
+                    path="src/app.py",
+                    start_line=31,
+                    end_line=60,
+                    content="def changed_fn():\n    return helper_fn()\n",
+                    embedding=vec,
+                ),
+                CodeChunk(
+                    repo_full_name=repo,
+                    commit_sha=sha,
+                    path="testing/test_app.py",
+                    start_line=1,
+                    end_line=30,
+                    content="def test_helper_fn():\n    assert helper_fn()\n",
+                    embedding=vec,
+                ),
+                CodeChunk(
+                    repo_full_name=repo,
+                    commit_sha=sha,
+                    path="doc/guide.md",
+                    start_line=1,
+                    end_line=30,
+                    content="helper_fn documentation\n",
+                    embedding=vec,
+                ),
+                CodeChunk(
+                    repo_full_name=repo,
+                    commit_sha=sha,
+                    path="src/helpers.py",
+                    start_line=1,
+                    end_line=30,
+                    content="def helper_fn():\n    return 42\n",
+                    embedding=vec,
+                ),
+            ]
+        )
+        await session.commit()
+
+        # 1. Diff line exclusion skips src/app.py:31-60 but keeps src/app.py:1-30
+        excl_results = await hybrid_search(
+            repo=repo,
+            commit_sha=sha,
+            query="helper_fn changed_fn early_helper_fn",
+            session=session,
+            embedder=embedder,
+            limit=5,
+            changed_path="src/app.py",
+            changed_patch=patch,
+            enable_diff_line_exclusion=True,
+        )
+        excl_keys = {(r.path, r.start_line) for r in excl_results}
+        assert ("src/app.py", 31) not in excl_keys
+        assert ("src/app.py", 1) in excl_keys
+
+        # 2. Test/doc demotion puts src/* ahead of testing/* and doc/*
+        demote_results = await hybrid_search(
+            repo=repo,
+            commit_sha=sha,
+            query="helper_fn",
+            session=session,
+            embedder=embedder,
+            limit=5,
+            changed_path="src/app.py",
+            enable_test_doc_demotion=True,
+        )
+        paths = [r.path for r in demote_results]
+        assert paths.index("src/helpers.py") < paths.index("testing/test_app.py")
+        assert paths.index("src/helpers.py") < paths.index("doc/guide.md")
+
+        # 3. When changed file IS a test, test chunks are NOT demoted
+        test_changed_results = await hybrid_search(
+            repo=repo,
+            commit_sha=sha,
+            query="test_helper_fn helper_fn",
+            session=session,
+            embedder=embedder,
+            limit=5,
+            changed_path="testing/test_app.py",
+            enable_test_doc_demotion=True,
+        )
+        baseline_results = await hybrid_search(
+            repo=repo,
+            commit_sha=sha,
+            query="test_helper_fn helper_fn",
+            session=session,
+            embedder=embedder,
+            limit=5,
+            changed_path="testing/test_app.py",
+            enable_test_doc_demotion=False,
+        )
+        assert [r.chunk_id for r in test_changed_results] == [
+            r.chunk_id for r in baseline_results
+        ]

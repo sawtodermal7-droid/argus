@@ -1,0 +1,5095 @@
+{
+  "repo": {
+    "name": "pytest-dev/pytest",
+    "url": "https://github.com/pytest-dev/pytest",
+    "commit": "653e9c293291b41b9681f814cdfd15bae43b9cfa",
+    "license": "MIT",
+    "extracted_files": 294,
+    "max_files_cap": 500,
+    "indexed_chunks": 3587
+  },
+  "summary": {
+    "vector": {
+      "recall_at_3": 0.2,
+      "recall_at_10": 0.35,
+      "mrr": 0.1742,
+      "hits_at_3": 4,
+      "hits_at_10": 7,
+      "total_tasks": 20,
+      "missed_at_3": [
+        "task_02_wcswidth_negative_return",
+        "task_03_usage_error_subclass",
+        "task_04_instant_attribute_mismatch",
+        "task_05_safe_getattr_default_arg",
+        "task_06_get_real_func_unwrap",
+        "task_07_expression_compile_parse_error",
+        "task_08_locate_config_return_tuple",
+        "task_09_bestrelpath_arg_order",
+        "task_10_absolutepath_none_input",
+        "task_11_stash_key_shared_instance",
+        "task_12_scope_enum_invalid_value",
+        "task_14_syspath_prepend_none",
+        "task_15_test_report_from_item_and_call",
+        "task_16_outcomes_failed_not_exception",
+        "task_17_truncate_explanation_signature",
+        "task_19_pytest_warning_category"
+      ],
+      "missed_at_10": [
+        "task_02_wcswidth_negative_return",
+        "task_03_usage_error_subclass",
+        "task_04_instant_attribute_mismatch",
+        "task_06_get_real_func_unwrap",
+        "task_07_expression_compile_parse_error",
+        "task_08_locate_config_return_tuple",
+        "task_09_bestrelpath_arg_order",
+        "task_10_absolutepath_none_input",
+        "task_12_scope_enum_invalid_value",
+        "task_14_syspath_prepend_none",
+        "task_15_test_report_from_item_and_call",
+        "task_16_outcomes_failed_not_exception",
+        "task_19_pytest_warning_category"
+      ]
+    },
+    "fts": {
+      "recall_at_3": 0.25,
+      "recall_at_10": 0.5,
+      "mrr": 0.236,
+      "hits_at_3": 5,
+      "hits_at_10": 10,
+      "total_tasks": 20,
+      "missed_at_3": [
+        "task_02_wcswidth_negative_return",
+        "task_03_usage_error_subclass",
+        "task_04_instant_attribute_mismatch",
+        "task_07_expression_compile_parse_error",
+        "task_08_locate_config_return_tuple",
+        "task_09_bestrelpath_arg_order",
+        "task_10_absolutepath_none_input",
+        "task_11_stash_key_shared_instance",
+        "task_12_scope_enum_invalid_value",
+        "task_14_syspath_prepend_none",
+        "task_15_test_report_from_item_and_call",
+        "task_16_outcomes_failed_not_exception",
+        "task_17_truncate_explanation_signature",
+        "task_18_isnamedtuple_false_positive",
+        "task_19_pytest_warning_category"
+      ],
+      "missed_at_10": [
+        "task_02_wcswidth_negative_return",
+        "task_03_usage_error_subclass",
+        "task_04_instant_attribute_mismatch",
+        "task_09_bestrelpath_arg_order",
+        "task_10_absolutepath_none_input",
+        "task_12_scope_enum_invalid_value",
+        "task_14_syspath_prepend_none",
+        "task_15_test_report_from_item_and_call",
+        "task_16_outcomes_failed_not_exception",
+        "task_19_pytest_warning_category"
+      ]
+    },
+    "hybrid_rrf": {
+      "recall_at_3": 0.3,
+      "recall_at_10": 0.45,
+      "mrr": 0.2326,
+      "hits_at_3": 6,
+      "hits_at_10": 9,
+      "total_tasks": 20,
+      "missed_at_3": [
+        "task_02_wcswidth_negative_return",
+        "task_03_usage_error_subclass",
+        "task_04_instant_attribute_mismatch",
+        "task_06_get_real_func_unwrap",
+        "task_07_expression_compile_parse_error",
+        "task_08_locate_config_return_tuple",
+        "task_09_bestrelpath_arg_order",
+        "task_10_absolutepath_none_input",
+        "task_11_stash_key_shared_instance",
+        "task_12_scope_enum_invalid_value",
+        "task_14_syspath_prepend_none",
+        "task_15_test_report_from_item_and_call",
+        "task_16_outcomes_failed_not_exception",
+        "task_19_pytest_warning_category"
+      ],
+      "missed_at_10": [
+        "task_02_wcswidth_negative_return",
+        "task_03_usage_error_subclass",
+        "task_04_instant_attribute_mismatch",
+        "task_08_locate_config_return_tuple",
+        "task_09_bestrelpath_arg_order",
+        "task_10_absolutepath_none_input",
+        "task_12_scope_enum_invalid_value",
+        "task_14_syspath_prepend_none",
+        "task_15_test_report_from_item_and_call",
+        "task_16_outcomes_failed_not_exception",
+        "task_19_pytest_warning_category"
+      ]
+    }
+  },
+  "tasks": [
+    {
+      "id": "task_01_saferepr_maxsize_none",
+      "file": "src/_pytest/assertion/util.py",
+      "query": "left_repr saferepr left maxsize use_ascii right_repr right util",
+      "fts_or_query": "left_repr | saferepr | left | maxsize | use_ascii | right_repr | right | util",
+      "gold_chunks": [
+        {
+          "path": "src/_pytest/_io/saferepr.py",
+          "start_line": 91,
+          "end_line": 130
+        },
+        {
+          "path": "src/_pytest/_io/saferepr.py",
+          "start_line": 121,
+          "end_line": 155
+        }
+      ],
+      "vector": {
+        "first_gold_rank": 2,
+        "hit_at_3": true,
+        "hit_at_10": true,
+        "reciprocal_rank": 0.5,
+        "results": [
+          {
+            "chunk_id": 3820,
+            "path": "src/_pytest/_io/saferepr.py",
+            "start_line": 31,
+            "end_line": 70,
+            "score": 0.823629
+          },
+          {
+            "chunk_id": 3823,
+            "path": "src/_pytest/_io/saferepr.py",
+            "start_line": 121,
+            "end_line": 155,
+            "score": 0.8196
+          },
+          {
+            "chunk_id": 5377,
+            "path": "testing/io/test_saferepr.py",
+            "start_line": 1,
+            "end_line": 40,
+            "score": 0.796468
+          },
+          {
+            "chunk_id": 5383,
+            "path": "testing/io/test_saferepr.py",
+            "start_line": 181,
+            "end_line": 220,
+            "score": 0.793062
+          },
+          {
+            "chunk_id": 3822,
+            "path": "src/_pytest/_io/saferepr.py",
+            "start_line": 91,
+            "end_line": 130,
+            "score": 0.789856
+          },
+          {
+            "chunk_id": 3821,
+            "path": "src/_pytest/_io/saferepr.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.783679
+          },
+          {
+            "chunk_id": 3958,
+            "path": "src/_pytest/assertion/compare_text.py",
+            "start_line": 121,
+            "end_line": 160,
+            "score": 0.764144
+          },
+          {
+            "chunk_id": 3946,
+            "path": "src/_pytest/assertion/_compare_sequence.py",
+            "start_line": 91,
+            "end_line": 128,
+            "score": 0.763853
+          },
+          {
+            "chunk_id": 5382,
+            "path": "testing/io/test_saferepr.py",
+            "start_line": 151,
+            "end_line": 190,
+            "score": 0.755757
+          },
+          {
+            "chunk_id": 3819,
+            "path": "src/_pytest/_io/saferepr.py",
+            "start_line": 1,
+            "end_line": 40,
+            "score": 0.75266
+          }
+        ]
+      },
+      "fts": {
+        "first_gold_rank": 2,
+        "hit_at_3": true,
+        "hit_at_10": true,
+        "reciprocal_rank": 0.5,
+        "results": [
+          {
+            "chunk_id": 4013,
+            "path": "src/_pytest/assertion/util.py",
+            "start_line": 121,
+            "end_line": 160,
+            "score": 0.080292
+          },
+          {
+            "chunk_id": 3823,
+            "path": "src/_pytest/_io/saferepr.py",
+            "start_line": 121,
+            "end_line": 155,
+            "score": 0.055393
+          },
+          {
+            "chunk_id": 3820,
+            "path": "src/_pytest/_io/saferepr.py",
+            "start_line": 31,
+            "end_line": 70,
+            "score": 0.05116
+          },
+          {
+            "chunk_id": 3958,
+            "path": "src/_pytest/assertion/compare_text.py",
+            "start_line": 121,
+            "end_line": 160,
+            "score": 0.046848
+          },
+          {
+            "chunk_id": 3946,
+            "path": "src/_pytest/assertion/_compare_sequence.py",
+            "start_line": 91,
+            "end_line": 128,
+            "score": 0.044102
+          },
+          {
+            "chunk_id": 3957,
+            "path": "src/_pytest/assertion/compare_text.py",
+            "start_line": 91,
+            "end_line": 130,
+            "score": 0.043892
+          },
+          {
+            "chunk_id": 3822,
+            "path": "src/_pytest/_io/saferepr.py",
+            "start_line": 91,
+            "end_line": 130,
+            "score": 0.043784
+          },
+          {
+            "chunk_id": 3941,
+            "path": "src/_pytest/assertion/_compare_mapping.py",
+            "start_line": 31,
+            "end_line": 70,
+            "score": 0.043218
+          },
+          {
+            "chunk_id": 3945,
+            "path": "src/_pytest/assertion/_compare_sequence.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.042783
+          },
+          {
+            "chunk_id": 3939,
+            "path": "src/_pytest/assertion/_compare_any.py",
+            "start_line": 121,
+            "end_line": 150,
+            "score": 0.039342
+          }
+        ]
+      },
+      "hybrid_rrf": {
+        "first_gold_rank": 2,
+        "hit_at_3": true,
+        "hit_at_10": true,
+        "reciprocal_rank": 0.5,
+        "results": [
+          {
+            "chunk_id": 3820,
+            "path": "src/_pytest/_io/saferepr.py",
+            "start_line": 31,
+            "end_line": 70,
+            "score": 0.032266
+          },
+          {
+            "chunk_id": 3823,
+            "path": "src/_pytest/_io/saferepr.py",
+            "start_line": 121,
+            "end_line": 155,
+            "score": 0.032258
+          },
+          {
+            "chunk_id": 3958,
+            "path": "src/_pytest/assertion/compare_text.py",
+            "start_line": 121,
+            "end_line": 160,
+            "score": 0.03055
+          },
+          {
+            "chunk_id": 3822,
+            "path": "src/_pytest/_io/saferepr.py",
+            "start_line": 91,
+            "end_line": 130,
+            "score": 0.03031
+          },
+          {
+            "chunk_id": 3946,
+            "path": "src/_pytest/assertion/_compare_sequence.py",
+            "start_line": 91,
+            "end_line": 128,
+            "score": 0.03009
+          },
+          {
+            "chunk_id": 5377,
+            "path": "testing/io/test_saferepr.py",
+            "start_line": 1,
+            "end_line": 40,
+            "score": 0.029206
+          },
+          {
+            "chunk_id": 3957,
+            "path": "src/_pytest/assertion/compare_text.py",
+            "start_line": 91,
+            "end_line": 130,
+            "score": 0.028665
+          },
+          {
+            "chunk_id": 3945,
+            "path": "src/_pytest/assertion/_compare_sequence.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.028577
+          },
+          {
+            "chunk_id": 3976,
+            "path": "src/_pytest/assertion/rewrite.py",
+            "start_line": 451,
+            "end_line": 490,
+            "score": 0.026876
+          },
+          {
+            "chunk_id": 4013,
+            "path": "src/_pytest/assertion/util.py",
+            "start_line": 121,
+            "end_line": 160,
+            "score": 0.016393
+          }
+        ]
+      }
+    },
+    {
+      "id": "task_02_wcswidth_negative_return",
+      "file": "src/_pytest/_io/terminalwriter.py",
+      "query": "total _current_line wcswidth property width_of_current_line terminalwriter",
+      "fts_or_query": "total | _current_line | wcswidth | property | width_of_current_line | terminalwriter",
+      "gold_chunks": [
+        {
+          "path": "src/_pytest/_io/wcwidth.py",
+          "start_line": 31,
+          "end_line": 57
+        }
+      ],
+      "vector": {
+        "first_gold_rank": null,
+        "hit_at_3": false,
+        "hit_at_10": false,
+        "reciprocal_rank": 0.0,
+        "results": [
+          {
+            "chunk_id": 3827,
+            "path": "src/_pytest/_io/terminalwriter.py",
+            "start_line": 91,
+            "end_line": 130,
+            "score": 0.833801
+          },
+          {
+            "chunk_id": 5386,
+            "path": "testing/io/test_terminalwriter.py",
+            "start_line": 31,
+            "end_line": 70,
+            "score": 0.77523
+          },
+          {
+            "chunk_id": 3794,
+            "path": "src/_pytest/_io/__init__.py",
+            "start_line": 1,
+            "end_line": 10,
+            "score": 0.77495
+          },
+          {
+            "chunk_id": 3825,
+            "path": "src/_pytest/_io/terminalwriter.py",
+            "start_line": 31,
+            "end_line": 70,
+            "score": 0.74849
+          },
+          {
+            "chunk_id": 4938,
+            "path": "src/_pytest/terminal.py",
+            "start_line": 1591,
+            "end_line": 1630,
+            "score": 0.743255
+          },
+          {
+            "chunk_id": 4902,
+            "path": "src/_pytest/terminal.py",
+            "start_line": 511,
+            "end_line": 550,
+            "score": 0.733419
+          },
+          {
+            "chunk_id": 5393,
+            "path": "testing/io/test_terminalwriter.py",
+            "start_line": 241,
+            "end_line": 280,
+            "score": 0.732248
+          },
+          {
+            "chunk_id": 3781,
+            "path": "src/_pytest/_code/code.py",
+            "start_line": 1651,
+            "end_line": 1690,
+            "score": 0.727291
+          },
+          {
+            "chunk_id": 5395,
+            "path": "testing/io/test_terminalwriter.py",
+            "start_line": 301,
+            "end_line": 325,
+            "score": 0.726701
+          },
+          {
+            "chunk_id": 5387,
+            "path": "testing/io/test_terminalwriter.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.724965
+          }
+        ]
+      },
+      "fts": {
+        "first_gold_rank": null,
+        "hit_at_3": false,
+        "hit_at_10": false,
+        "reciprocal_rank": 0.0,
+        "results": [
+          {
+            "chunk_id": 3827,
+            "path": "src/_pytest/_io/terminalwriter.py",
+            "start_line": 91,
+            "end_line": 130,
+            "score": 0.057257
+          },
+          {
+            "chunk_id": 4938,
+            "path": "src/_pytest/terminal.py",
+            "start_line": 1591,
+            "end_line": 1630,
+            "score": 0.049281
+          },
+          {
+            "chunk_id": 4912,
+            "path": "src/_pytest/terminal.py",
+            "start_line": 811,
+            "end_line": 850,
+            "score": 0.045595
+          },
+          {
+            "chunk_id": 4902,
+            "path": "src/_pytest/terminal.py",
+            "start_line": 511,
+            "end_line": 550,
+            "score": 0.042993
+          },
+          {
+            "chunk_id": 4939,
+            "path": "src/_pytest/terminal.py",
+            "start_line": 1621,
+            "end_line": 1660,
+            "score": 0.037505
+          },
+          {
+            "chunk_id": 3828,
+            "path": "src/_pytest/_io/terminalwriter.py",
+            "start_line": 121,
+            "end_line": 160,
+            "score": 0.034637
+          },
+          {
+            "chunk_id": 4937,
+            "path": "src/_pytest/terminal.py",
+            "start_line": 1561,
+            "end_line": 1600,
+            "score": 0.033919
+          },
+          {
+            "chunk_id": 5393,
+            "path": "testing/io/test_terminalwriter.py",
+            "start_line": 241,
+            "end_line": 280,
+            "score": 0.033366
+          },
+          {
+            "chunk_id": 3829,
+            "path": "src/_pytest/_io/terminalwriter.py",
+            "start_line": 151,
+            "end_line": 190,
+            "score": 0.031449
+          },
+          {
+            "chunk_id": 5392,
+            "path": "testing/io/test_terminalwriter.py",
+            "start_line": 211,
+            "end_line": 250,
+            "score": 0.03103
+          }
+        ]
+      },
+      "hybrid_rrf": {
+        "first_gold_rank": null,
+        "hit_at_3": false,
+        "hit_at_10": false,
+        "reciprocal_rank": 0.0,
+        "results": [
+          {
+            "chunk_id": 3827,
+            "path": "src/_pytest/_io/terminalwriter.py",
+            "start_line": 91,
+            "end_line": 130,
+            "score": 0.032787
+          },
+          {
+            "chunk_id": 4938,
+            "path": "src/_pytest/terminal.py",
+            "start_line": 1591,
+            "end_line": 1630,
+            "score": 0.031514
+          },
+          {
+            "chunk_id": 4902,
+            "path": "src/_pytest/terminal.py",
+            "start_line": 511,
+            "end_line": 550,
+            "score": 0.030777
+          },
+          {
+            "chunk_id": 5393,
+            "path": "testing/io/test_terminalwriter.py",
+            "start_line": 241,
+            "end_line": 280,
+            "score": 0.029631
+          },
+          {
+            "chunk_id": 4939,
+            "path": "src/_pytest/terminal.py",
+            "start_line": 1621,
+            "end_line": 1660,
+            "score": 0.029469
+          },
+          {
+            "chunk_id": 5386,
+            "path": "testing/io/test_terminalwriter.py",
+            "start_line": 31,
+            "end_line": 70,
+            "score": 0.016129
+          },
+          {
+            "chunk_id": 3794,
+            "path": "src/_pytest/_io/__init__.py",
+            "start_line": 1,
+            "end_line": 10,
+            "score": 0.015873
+          },
+          {
+            "chunk_id": 4912,
+            "path": "src/_pytest/terminal.py",
+            "start_line": 811,
+            "end_line": 850,
+            "score": 0.015873
+          },
+          {
+            "chunk_id": 3825,
+            "path": "src/_pytest/_io/terminalwriter.py",
+            "start_line": 31,
+            "end_line": 70,
+            "score": 0.015625
+          },
+          {
+            "chunk_id": 3828,
+            "path": "src/_pytest/_io/terminalwriter.py",
+            "start_line": 121,
+            "end_line": 160,
+            "score": 0.015152
+          }
+        ]
+      }
+    },
+    {
+      "id": "task_03_usage_error_subclass",
+      "file": "src/_pytest/main.py",
+      "query": "collectionusageerror usageerror pass raise errors main",
+      "fts_or_query": "collectionusageerror | usageerror | pass | raise | errors | main",
+      "gold_chunks": [
+        {
+          "path": "src/_pytest/config/exceptions.py",
+          "start_line": 1,
+          "end_line": 15
+        }
+      ],
+      "vector": {
+        "first_gold_rank": null,
+        "hit_at_3": false,
+        "hit_at_10": false,
+        "reciprocal_rank": 0.0,
+        "results": [
+          {
+            "chunk_id": 4439,
+            "path": "src/_pytest/main.py",
+            "start_line": 1171,
+            "end_line": 1210,
+            "score": 0.748723
+          },
+          {
+            "chunk_id": 6087,
+            "path": "testing/test_collection.py",
+            "start_line": 361,
+            "end_line": 400,
+            "score": 0.732936
+          },
+          {
+            "chunk_id": 4840,
+            "path": "src/_pytest/runner.py",
+            "start_line": 721,
+            "end_line": 737,
+            "score": 0.730806
+          },
+          {
+            "chunk_id": 6448,
+            "path": "testing/test_main.py",
+            "start_line": 151,
+            "end_line": 190,
+            "score": 0.728878
+          },
+          {
+            "chunk_id": 6449,
+            "path": "testing/test_main.py",
+            "start_line": 181,
+            "end_line": 220,
+            "score": 0.727107
+          },
+          {
+            "chunk_id": 5766,
+            "path": "testing/python/raises_group.py",
+            "start_line": 811,
+            "end_line": 850,
+            "score": 0.72696
+          },
+          {
+            "chunk_id": 5786,
+            "path": "testing/python/raises_group.py",
+            "start_line": 1411,
+            "end_line": 1421,
+            "score": 0.725033
+          },
+          {
+            "chunk_id": 4405,
+            "path": "src/_pytest/main.py",
+            "start_line": 151,
+            "end_line": 190,
+            "score": 0.724132
+          },
+          {
+            "chunk_id": 5773,
+            "path": "testing/python/raises_group.py",
+            "start_line": 1021,
+            "end_line": 1060,
+            "score": 0.7241
+          },
+          {
+            "chunk_id": 5764,
+            "path": "testing/python/raises_group.py",
+            "start_line": 751,
+            "end_line": 790,
+            "score": 0.718834
+          }
+        ]
+      },
+      "fts": {
+        "first_gold_rank": null,
+        "hit_at_3": false,
+        "hit_at_10": false,
+        "reciprocal_rank": 0.0,
+        "results": [
+          {
+            "chunk_id": 4139,
+            "path": "src/_pytest/config/__init__.py",
+            "start_line": 1411,
+            "end_line": 1450,
+            "score": 0.043061
+          },
+          {
+            "chunk_id": 4102,
+            "path": "src/_pytest/config/__init__.py",
+            "start_line": 301,
+            "end_line": 340,
+            "score": 0.04016
+          },
+          {
+            "chunk_id": 7096,
+            "path": "testing/test_unittest.py",
+            "start_line": 1591,
+            "end_line": 1630,
+            "score": 0.039121
+          },
+          {
+            "chunk_id": 6012,
+            "path": "testing/test_capture.py",
+            "start_line": 631,
+            "end_line": 670,
+            "score": 0.039121
+          },
+          {
+            "chunk_id": 7097,
+            "path": "testing/test_unittest.py",
+            "start_line": 1621,
+            "end_line": 1660,
+            "score": 0.039121
+          },
+          {
+            "chunk_id": 6377,
+            "path": "testing/test_junitxml.py",
+            "start_line": 361,
+            "end_line": 400,
+            "score": 0.037995
+          },
+          {
+            "chunk_id": 4996,
+            "path": "src/_pytest/unraisableexception.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.037627
+          },
+          {
+            "chunk_id": 6372,
+            "path": "testing/test_junitxml.py",
+            "start_line": 211,
+            "end_line": 250,
+            "score": 0.037221
+          },
+          {
+            "chunk_id": 5088,
+            "path": "testing/acceptance_test.py",
+            "start_line": 481,
+            "end_line": 520,
+            "score": 0.036588
+          },
+          {
+            "chunk_id": 6378,
+            "path": "testing/test_junitxml.py",
+            "start_line": 391,
+            "end_line": 430,
+            "score": 0.036588
+          }
+        ]
+      },
+      "hybrid_rrf": {
+        "first_gold_rank": null,
+        "hit_at_3": false,
+        "hit_at_10": false,
+        "reciprocal_rank": 0.0,
+        "results": [
+          {
+            "chunk_id": 4439,
+            "path": "src/_pytest/main.py",
+            "start_line": 1171,
+            "end_line": 1210,
+            "score": 0.016393
+          },
+          {
+            "chunk_id": 4139,
+            "path": "src/_pytest/config/__init__.py",
+            "start_line": 1411,
+            "end_line": 1450,
+            "score": 0.016393
+          },
+          {
+            "chunk_id": 6087,
+            "path": "testing/test_collection.py",
+            "start_line": 361,
+            "end_line": 400,
+            "score": 0.016129
+          },
+          {
+            "chunk_id": 4102,
+            "path": "src/_pytest/config/__init__.py",
+            "start_line": 301,
+            "end_line": 340,
+            "score": 0.016129
+          },
+          {
+            "chunk_id": 4840,
+            "path": "src/_pytest/runner.py",
+            "start_line": 721,
+            "end_line": 737,
+            "score": 0.015873
+          },
+          {
+            "chunk_id": 7096,
+            "path": "testing/test_unittest.py",
+            "start_line": 1591,
+            "end_line": 1630,
+            "score": 0.015873
+          },
+          {
+            "chunk_id": 6448,
+            "path": "testing/test_main.py",
+            "start_line": 151,
+            "end_line": 190,
+            "score": 0.015625
+          },
+          {
+            "chunk_id": 7097,
+            "path": "testing/test_unittest.py",
+            "start_line": 1621,
+            "end_line": 1660,
+            "score": 0.015625
+          },
+          {
+            "chunk_id": 6449,
+            "path": "testing/test_main.py",
+            "start_line": 181,
+            "end_line": 220,
+            "score": 0.015385
+          },
+          {
+            "chunk_id": 6012,
+            "path": "testing/test_capture.py",
+            "start_line": 631,
+            "end_line": 670,
+            "score": 0.015385
+          }
+        ]
+      }
+    },
+    {
+      "id": "task_04_instant_attribute_mismatch",
+      "file": "src/_pytest/runner.py",
+      "query": "delta start elapsed total_seconds seconds runner",
+      "fts_or_query": "delta | start | elapsed | total_seconds | seconds | runner",
+      "gold_chunks": [
+        {
+          "path": "src/_pytest/timing.py",
+          "start_line": 1,
+          "end_line": 40
+        }
+      ],
+      "vector": {
+        "first_gold_rank": null,
+        "hit_at_3": false,
+        "hit_at_10": false,
+        "reciprocal_rank": 0.0,
+        "results": [
+          {
+            "chunk_id": 4955,
+            "path": "src/_pytest/timing.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.695882
+          },
+          {
+            "chunk_id": 4819,
+            "path": "src/_pytest/runner.py",
+            "start_line": 91,
+            "end_line": 130,
+            "score": 0.695185
+          },
+          {
+            "chunk_id": 4818,
+            "path": "src/_pytest/runner.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.688773
+          },
+          {
+            "chunk_id": 6375,
+            "path": "testing/test_junitxml.py",
+            "start_line": 301,
+            "end_line": 340,
+            "score": 0.676623
+          },
+          {
+            "chunk_id": 4954,
+            "path": "src/_pytest/timing.py",
+            "start_line": 31,
+            "end_line": 70,
+            "score": 0.669621
+          },
+          {
+            "chunk_id": 4830,
+            "path": "src/_pytest/runner.py",
+            "start_line": 421,
+            "end_line": 460,
+            "score": 0.666115
+          },
+          {
+            "chunk_id": 4055,
+            "path": "src/_pytest/capture.py",
+            "start_line": 481,
+            "end_line": 520,
+            "score": 0.664087
+          },
+          {
+            "chunk_id": 4943,
+            "path": "src/_pytest/terminal.py",
+            "start_line": 1741,
+            "end_line": 1780,
+            "score": 0.661031
+          },
+          {
+            "chunk_id": 5549,
+            "path": "testing/python/approx.py",
+            "start_line": 1801,
+            "end_line": 1840,
+            "score": 0.660084
+          },
+          {
+            "chunk_id": 4928,
+            "path": "src/_pytest/terminal.py",
+            "start_line": 1291,
+            "end_line": 1330,
+            "score": 0.659649
+          }
+        ]
+      },
+      "fts": {
+        "first_gold_rank": null,
+        "hit_at_3": false,
+        "hit_at_10": false,
+        "reciprocal_rank": 0.0,
+        "results": [
+          {
+            "chunk_id": 4954,
+            "path": "src/_pytest/timing.py",
+            "start_line": 31,
+            "end_line": 70,
+            "score": 0.041286
+          },
+          {
+            "chunk_id": 4955,
+            "path": "src/_pytest/timing.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.038347
+          },
+          {
+            "chunk_id": 4830,
+            "path": "src/_pytest/runner.py",
+            "start_line": 421,
+            "end_line": 460,
+            "score": 0.027776
+          },
+          {
+            "chunk_id": 4804,
+            "path": "src/_pytest/reports.py",
+            "start_line": 391,
+            "end_line": 430,
+            "score": 0.02533
+          },
+          {
+            "chunk_id": 5543,
+            "path": "testing/python/approx.py",
+            "start_line": 1621,
+            "end_line": 1660,
+            "score": 0.016147
+          },
+          {
+            "chunk_id": 4942,
+            "path": "src/_pytest/terminal.py",
+            "start_line": 1711,
+            "end_line": 1750,
+            "score": 0.016088
+          },
+          {
+            "chunk_id": 5548,
+            "path": "testing/python/approx.py",
+            "start_line": 1771,
+            "end_line": 1810,
+            "score": 0.016013
+          },
+          {
+            "chunk_id": 5544,
+            "path": "testing/python/approx.py",
+            "start_line": 1651,
+            "end_line": 1690,
+            "score": 0.015916
+          },
+          {
+            "chunk_id": 5540,
+            "path": "testing/python/approx.py",
+            "start_line": 1531,
+            "end_line": 1570,
+            "score": 0.015786
+          },
+          {
+            "chunk_id": 3760,
+            "path": "src/_pytest/_code/code.py",
+            "start_line": 1021,
+            "end_line": 1060,
+            "score": 0.015702
+          }
+        ]
+      },
+      "hybrid_rrf": {
+        "first_gold_rank": null,
+        "hit_at_3": false,
+        "hit_at_10": false,
+        "reciprocal_rank": 0.0,
+        "results": [
+          {
+            "chunk_id": 4955,
+            "path": "src/_pytest/timing.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.032522
+          },
+          {
+            "chunk_id": 4954,
+            "path": "src/_pytest/timing.py",
+            "start_line": 31,
+            "end_line": 70,
+            "score": 0.031778
+          },
+          {
+            "chunk_id": 4830,
+            "path": "src/_pytest/runner.py",
+            "start_line": 421,
+            "end_line": 460,
+            "score": 0.031025
+          },
+          {
+            "chunk_id": 5543,
+            "path": "testing/python/approx.py",
+            "start_line": 1621,
+            "end_line": 1660,
+            "score": 0.029469
+          },
+          {
+            "chunk_id": 4943,
+            "path": "src/_pytest/terminal.py",
+            "start_line": 1741,
+            "end_line": 1780,
+            "score": 0.028219
+          },
+          {
+            "chunk_id": 5549,
+            "path": "testing/python/approx.py",
+            "start_line": 1801,
+            "end_line": 1840,
+            "score": 0.027826
+          },
+          {
+            "chunk_id": 4819,
+            "path": "src/_pytest/runner.py",
+            "start_line": 91,
+            "end_line": 130,
+            "score": 0.016129
+          },
+          {
+            "chunk_id": 4818,
+            "path": "src/_pytest/runner.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.015873
+          },
+          {
+            "chunk_id": 6375,
+            "path": "testing/test_junitxml.py",
+            "start_line": 301,
+            "end_line": 340,
+            "score": 0.015625
+          },
+          {
+            "chunk_id": 4804,
+            "path": "src/_pytest/reports.py",
+            "start_line": 391,
+            "end_line": 430,
+            "score": 0.015625
+          }
+        ]
+      }
+    },
+    {
+      "id": "task_05_safe_getattr_default_arg",
+      "file": "src/_pytest/python.py",
+      "query": "safe_getattr obj name default raise_on_error python",
+      "fts_or_query": "safe_getattr | obj | name | default | raise_on_error | python",
+      "gold_chunks": [
+        {
+          "path": "src/_pytest/compat.py",
+          "start_line": 241,
+          "end_line": 280
+        }
+      ],
+      "vector": {
+        "first_gold_rank": 5,
+        "hit_at_3": false,
+        "hit_at_10": true,
+        "reciprocal_rank": 0.2,
+        "results": [
+          {
+            "chunk_id": 3837,
+            "path": "src/_pytest/_py/error.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.83556
+          },
+          {
+            "chunk_id": 3838,
+            "path": "src/_pytest/_py/error.py",
+            "start_line": 91,
+            "end_line": 119,
+            "score": 0.794026
+          },
+          {
+            "chunk_id": 5380,
+            "path": "testing/io/test_saferepr.py",
+            "start_line": 91,
+            "end_line": 130,
+            "score": 0.789585
+          },
+          {
+            "chunk_id": 5382,
+            "path": "testing/io/test_saferepr.py",
+            "start_line": 151,
+            "end_line": 190,
+            "score": 0.774579
+          },
+          {
+            "chunk_id": 4088,
+            "path": "src/_pytest/compat.py",
+            "start_line": 241,
+            "end_line": 280,
+            "score": 0.774322
+          },
+          {
+            "chunk_id": 3951,
+            "path": "src/_pytest/assertion/_guards.py",
+            "start_line": 1,
+            "end_line": 40,
+            "score": 0.774148
+          },
+          {
+            "chunk_id": 4832,
+            "path": "src/_pytest/runner.py",
+            "start_line": 481,
+            "end_line": 520,
+            "score": 0.773714
+          },
+          {
+            "chunk_id": 5379,
+            "path": "testing/io/test_saferepr.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.773544
+          },
+          {
+            "chunk_id": 5378,
+            "path": "testing/io/test_saferepr.py",
+            "start_line": 31,
+            "end_line": 70,
+            "score": 0.77235
+          },
+          {
+            "chunk_id": 5144,
+            "path": "testing/code/test_excinfo.py",
+            "start_line": 151,
+            "end_line": 190,
+            "score": 0.766105
+          }
+        ]
+      },
+      "fts": {
+        "first_gold_rank": 1,
+        "hit_at_3": true,
+        "hit_at_10": true,
+        "reciprocal_rank": 1.0,
+        "results": [
+          {
+            "chunk_id": 4088,
+            "path": "src/_pytest/compat.py",
+            "start_line": 241,
+            "end_line": 280,
+            "score": 0.061107
+          },
+          {
+            "chunk_id": 4089,
+            "path": "src/_pytest/compat.py",
+            "start_line": 271,
+            "end_line": 310,
+            "score": 0.052349
+          },
+          {
+            "chunk_id": 4673,
+            "path": "src/_pytest/python.py",
+            "start_line": 361,
+            "end_line": 400,
+            "score": 0.050357
+          },
+          {
+            "chunk_id": 4496,
+            "path": "src/_pytest/monkeypatch.py",
+            "start_line": 91,
+            "end_line": 130,
+            "score": 0.046284
+          },
+          {
+            "chunk_id": 4674,
+            "path": "src/_pytest/python.py",
+            "start_line": 391,
+            "end_line": 430,
+            "score": 0.045527
+          },
+          {
+            "chunk_id": 4495,
+            "path": "src/_pytest/monkeypatch.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.045067
+          },
+          {
+            "chunk_id": 4511,
+            "path": "src/_pytest/nodeid.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.043906
+          },
+          {
+            "chunk_id": 4157,
+            "path": "src/_pytest/config/__init__.py",
+            "start_line": 1951,
+            "end_line": 1990,
+            "score": 0.043537
+          },
+          {
+            "chunk_id": 4669,
+            "path": "src/_pytest/python.py",
+            "start_line": 241,
+            "end_line": 280,
+            "score": 0.042946
+          },
+          {
+            "chunk_id": 4124,
+            "path": "src/_pytest/config/__init__.py",
+            "start_line": 961,
+            "end_line": 1000,
+            "score": 0.042394
+          }
+        ]
+      },
+      "hybrid_rrf": {
+        "first_gold_rank": 1,
+        "hit_at_3": true,
+        "hit_at_10": true,
+        "reciprocal_rank": 1.0,
+        "results": [
+          {
+            "chunk_id": 4088,
+            "path": "src/_pytest/compat.py",
+            "start_line": 241,
+            "end_line": 280,
+            "score": 0.031778
+          },
+          {
+            "chunk_id": 4674,
+            "path": "src/_pytest/python.py",
+            "start_line": 391,
+            "end_line": 430,
+            "score": 0.028898
+          },
+          {
+            "chunk_id": 4496,
+            "path": "src/_pytest/monkeypatch.py",
+            "start_line": 91,
+            "end_line": 130,
+            "score": 0.028125
+          },
+          {
+            "chunk_id": 6173,
+            "path": "testing/test_compat.py",
+            "start_line": 91,
+            "end_line": 130,
+            "score": 0.027783
+          },
+          {
+            "chunk_id": 3837,
+            "path": "src/_pytest/_py/error.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.016393
+          },
+          {
+            "chunk_id": 3838,
+            "path": "src/_pytest/_py/error.py",
+            "start_line": 91,
+            "end_line": 119,
+            "score": 0.016129
+          },
+          {
+            "chunk_id": 4089,
+            "path": "src/_pytest/compat.py",
+            "start_line": 271,
+            "end_line": 310,
+            "score": 0.016129
+          },
+          {
+            "chunk_id": 5380,
+            "path": "testing/io/test_saferepr.py",
+            "start_line": 91,
+            "end_line": 130,
+            "score": 0.015873
+          },
+          {
+            "chunk_id": 4673,
+            "path": "src/_pytest/python.py",
+            "start_line": 361,
+            "end_line": 400,
+            "score": 0.015873
+          },
+          {
+            "chunk_id": 5382,
+            "path": "testing/io/test_saferepr.py",
+            "start_line": 151,
+            "end_line": 190,
+            "score": 0.015625
+          }
+        ]
+      }
+    },
+    {
+      "id": "task_06_get_real_func_unwrap",
+      "file": "src/_pytest/python.py",
+      "query": "getattr obj __wrapped__ get_real_func python",
+      "fts_or_query": "getattr | obj | __wrapped__ | get_real_func | python",
+      "gold_chunks": [
+        {
+          "path": "src/_pytest/compat.py",
+          "start_line": 211,
+          "end_line": 250
+        }
+      ],
+      "vector": {
+        "first_gold_rank": null,
+        "hit_at_3": false,
+        "hit_at_10": false,
+        "reciprocal_rank": 0.0,
+        "results": [
+          {
+            "chunk_id": 4088,
+            "path": "src/_pytest/compat.py",
+            "start_line": 241,
+            "end_line": 280,
+            "score": 0.898536
+          },
+          {
+            "chunk_id": 6172,
+            "path": "testing/test_compat.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.801683
+          },
+          {
+            "chunk_id": 6171,
+            "path": "testing/test_compat.py",
+            "start_line": 31,
+            "end_line": 70,
+            "score": 0.786793
+          },
+          {
+            "chunk_id": 5814,
+            "path": "testing/test_assertrewrite.py",
+            "start_line": 301,
+            "end_line": 340,
+            "score": 0.77982
+          },
+          {
+            "chunk_id": 3728,
+            "path": "src/_pytest/_code/code.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.778054
+          },
+          {
+            "chunk_id": 6170,
+            "path": "testing/test_compat.py",
+            "start_line": 1,
+            "end_line": 40,
+            "score": 0.774254
+          },
+          {
+            "chunk_id": 4256,
+            "path": "src/_pytest/doctest.py",
+            "start_line": 541,
+            "end_line": 580,
+            "score": 0.771544
+          },
+          {
+            "chunk_id": 4671,
+            "path": "src/_pytest/python.py",
+            "start_line": 301,
+            "end_line": 340,
+            "score": 0.771254
+          },
+          {
+            "chunk_id": 4672,
+            "path": "src/_pytest/python.py",
+            "start_line": 331,
+            "end_line": 370,
+            "score": 0.769874
+          },
+          {
+            "chunk_id": 5611,
+            "path": "testing/python/integration.py",
+            "start_line": 1,
+            "end_line": 40,
+            "score": 0.768471
+          }
+        ]
+      },
+      "fts": {
+        "first_gold_rank": 3,
+        "hit_at_3": true,
+        "hit_at_10": true,
+        "reciprocal_rank": 0.3333333333333333,
+        "results": [
+          {
+            "chunk_id": 4088,
+            "path": "src/_pytest/compat.py",
+            "start_line": 241,
+            "end_line": 280,
+            "score": 0.074224
+          },
+          {
+            "chunk_id": 4669,
+            "path": "src/_pytest/python.py",
+            "start_line": 241,
+            "end_line": 280,
+            "score": 0.070176
+          },
+          {
+            "chunk_id": 4087,
+            "path": "src/_pytest/compat.py",
+            "start_line": 211,
+            "end_line": 250,
+            "score": 0.055712
+          },
+          {
+            "chunk_id": 4686,
+            "path": "src/_pytest/python.py",
+            "start_line": 751,
+            "end_line": 790,
+            "score": 0.053718
+          },
+          {
+            "chunk_id": 4082,
+            "path": "src/_pytest/compat.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.053375
+          },
+          {
+            "chunk_id": 6171,
+            "path": "testing/test_compat.py",
+            "start_line": 31,
+            "end_line": 70,
+            "score": 0.053255
+          },
+          {
+            "chunk_id": 6172,
+            "path": "testing/test_compat.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.051085
+          },
+          {
+            "chunk_id": 4671,
+            "path": "src/_pytest/python.py",
+            "start_line": 301,
+            "end_line": 340,
+            "score": 0.047535
+          },
+          {
+            "chunk_id": 4724,
+            "path": "src/_pytest/python.py",
+            "start_line": 1891,
+            "end_line": 1930,
+            "score": 0.047102
+          },
+          {
+            "chunk_id": 3727,
+            "path": "src/_pytest/_code/code.py",
+            "start_line": 31,
+            "end_line": 70,
+            "score": 0.046559
+          }
+        ]
+      },
+      "hybrid_rrf": {
+        "first_gold_rank": 9,
+        "hit_at_3": false,
+        "hit_at_10": true,
+        "reciprocal_rank": 0.1111111111111111,
+        "results": [
+          {
+            "chunk_id": 4088,
+            "path": "src/_pytest/compat.py",
+            "start_line": 241,
+            "end_line": 280,
+            "score": 0.032787
+          },
+          {
+            "chunk_id": 6172,
+            "path": "testing/test_compat.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.031054
+          },
+          {
+            "chunk_id": 6171,
+            "path": "testing/test_compat.py",
+            "start_line": 31,
+            "end_line": 70,
+            "score": 0.031025
+          },
+          {
+            "chunk_id": 4671,
+            "path": "src/_pytest/python.py",
+            "start_line": 301,
+            "end_line": 340,
+            "score": 0.029412
+          },
+          {
+            "chunk_id": 6170,
+            "path": "testing/test_compat.py",
+            "start_line": 1,
+            "end_line": 40,
+            "score": 0.02904
+          },
+          {
+            "chunk_id": 4256,
+            "path": "src/_pytest/doctest.py",
+            "start_line": 541,
+            "end_line": 580,
+            "score": 0.027912
+          },
+          {
+            "chunk_id": 4674,
+            "path": "src/_pytest/python.py",
+            "start_line": 391,
+            "end_line": 430,
+            "score": 0.026501
+          },
+          {
+            "chunk_id": 4669,
+            "path": "src/_pytest/python.py",
+            "start_line": 241,
+            "end_line": 280,
+            "score": 0.016129
+          },
+          {
+            "chunk_id": 4087,
+            "path": "src/_pytest/compat.py",
+            "start_line": 211,
+            "end_line": 250,
+            "score": 0.015873
+          },
+          {
+            "chunk_id": 5814,
+            "path": "testing/test_assertrewrite.py",
+            "start_line": 301,
+            "end_line": 340,
+            "score": 0.015625
+          }
+        ]
+      }
+    },
+    {
+      "id": "task_07_expression_compile_parse_error",
+      "file": "src/_pytest/mark/__init__.py",
+      "query": "syntaxerror parseerror expression compile expr raise usageerror wrong __init__",
+      "fts_or_query": "syntaxerror | parseerror | expression | compile | expr | raise | usageerror | wrong | __init__",
+      "gold_chunks": [
+        {
+          "path": "src/_pytest/mark/expression.py",
+          "start_line": 331,
+          "end_line": 370
+        }
+      ],
+      "vector": {
+        "first_gold_rank": null,
+        "hit_at_3": false,
+        "hit_at_10": false,
+        "reciprocal_rank": 0.0,
+        "results": [
+          {
+            "chunk_id": 3644,
+            "path": "doc/en/conf.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.755856
+          },
+          {
+            "chunk_id": 4454,
+            "path": "src/_pytest/mark/__init__.py",
+            "start_line": 361,
+            "end_line": 393,
+            "score": 0.753638
+          },
+          {
+            "chunk_id": 6474,
+            "path": "testing/test_mark.py",
+            "start_line": 541,
+            "end_line": 580,
+            "score": 0.749021
+          },
+          {
+            "chunk_id": 3989,
+            "path": "src/_pytest/assertion/rewrite.py",
+            "start_line": 841,
+            "end_line": 880,
+            "score": 0.743531
+          },
+          {
+            "chunk_id": 6581,
+            "path": "testing/test_parseopt.py",
+            "start_line": 1,
+            "end_line": 40,
+            "score": 0.743295
+          },
+          {
+            "chunk_id": 3837,
+            "path": "src/_pytest/_py/error.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.741549
+          },
+          {
+            "chunk_id": 5378,
+            "path": "testing/io/test_saferepr.py",
+            "start_line": 31,
+            "end_line": 70,
+            "score": 0.739626
+          },
+          {
+            "chunk_id": 6529,
+            "path": "testing/test_mark_expression.py",
+            "start_line": 1,
+            "end_line": 40,
+            "score": 0.738245
+          },
+          {
+            "chunk_id": 5761,
+            "path": "testing/python/raises_group.py",
+            "start_line": 661,
+            "end_line": 700,
+            "score": 0.737886
+          },
+          {
+            "chunk_id": 6743,
+            "path": "testing/test_recwarn.py",
+            "start_line": 511,
+            "end_line": 550,
+            "score": 0.736726
+          }
+        ]
+      },
+      "fts": {
+        "first_gold_rank": 4,
+        "hit_at_3": false,
+        "hit_at_10": true,
+        "reciprocal_rank": 0.25,
+        "results": [
+          {
+            "chunk_id": 4454,
+            "path": "src/_pytest/mark/__init__.py",
+            "start_line": 361,
+            "end_line": 393,
+            "score": 0.041279
+          },
+          {
+            "chunk_id": 4453,
+            "path": "src/_pytest/mark/__init__.py",
+            "start_line": 331,
+            "end_line": 370,
+            "score": 0.040092
+          },
+          {
+            "chunk_id": 4451,
+            "path": "src/_pytest/mark/__init__.py",
+            "start_line": 271,
+            "end_line": 310,
+            "score": 0.035462
+          },
+          {
+            "chunk_id": 4466,
+            "path": "src/_pytest/mark/expression.py",
+            "start_line": 331,
+            "end_line": 370,
+            "score": 0.033172
+          },
+          {
+            "chunk_id": 4460,
+            "path": "src/_pytest/mark/expression.py",
+            "start_line": 151,
+            "end_line": 190,
+            "score": 0.030396
+          },
+          {
+            "chunk_id": 5741,
+            "path": "testing/python/raises_group.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.027041
+          },
+          {
+            "chunk_id": 4439,
+            "path": "src/_pytest/main.py",
+            "start_line": 1171,
+            "end_line": 1210,
+            "score": 0.026527
+          },
+          {
+            "chunk_id": 4465,
+            "path": "src/_pytest/mark/expression.py",
+            "start_line": 301,
+            "end_line": 340,
+            "score": 0.026081
+          },
+          {
+            "chunk_id": 4124,
+            "path": "src/_pytest/config/__init__.py",
+            "start_line": 961,
+            "end_line": 1000,
+            "score": 0.026023
+          },
+          {
+            "chunk_id": 4458,
+            "path": "src/_pytest/mark/expression.py",
+            "start_line": 91,
+            "end_line": 130,
+            "score": 0.025143
+          }
+        ]
+      },
+      "hybrid_rrf": {
+        "first_gold_rank": 8,
+        "hit_at_3": false,
+        "hit_at_10": true,
+        "reciprocal_rank": 0.125,
+        "results": [
+          {
+            "chunk_id": 4454,
+            "path": "src/_pytest/mark/__init__.py",
+            "start_line": 361,
+            "end_line": 393,
+            "score": 0.032522
+          },
+          {
+            "chunk_id": 4458,
+            "path": "src/_pytest/mark/expression.py",
+            "start_line": 91,
+            "end_line": 130,
+            "score": 0.027106
+          },
+          {
+            "chunk_id": 3644,
+            "path": "doc/en/conf.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.016393
+          },
+          {
+            "chunk_id": 4453,
+            "path": "src/_pytest/mark/__init__.py",
+            "start_line": 331,
+            "end_line": 370,
+            "score": 0.016129
+          },
+          {
+            "chunk_id": 6474,
+            "path": "testing/test_mark.py",
+            "start_line": 541,
+            "end_line": 580,
+            "score": 0.015873
+          },
+          {
+            "chunk_id": 4451,
+            "path": "src/_pytest/mark/__init__.py",
+            "start_line": 271,
+            "end_line": 310,
+            "score": 0.015873
+          },
+          {
+            "chunk_id": 3989,
+            "path": "src/_pytest/assertion/rewrite.py",
+            "start_line": 841,
+            "end_line": 880,
+            "score": 0.015625
+          },
+          {
+            "chunk_id": 4466,
+            "path": "src/_pytest/mark/expression.py",
+            "start_line": 331,
+            "end_line": 370,
+            "score": 0.015625
+          },
+          {
+            "chunk_id": 6581,
+            "path": "testing/test_parseopt.py",
+            "start_line": 1,
+            "end_line": 40,
+            "score": 0.015385
+          },
+          {
+            "chunk_id": 4460,
+            "path": "src/_pytest/mark/expression.py",
+            "start_line": 151,
+            "end_line": 190,
+            "score": 0.015385
+          }
+        ]
+      }
+    },
+    {
+      "id": "task_08_locate_config_return_tuple",
+      "file": "src/_pytest/config/__init__.py",
+      "query": "rootpath inicfg locate_config invocation_dir args inipath __init__",
+      "fts_or_query": "rootpath | inicfg | locate_config | invocation_dir | args | inipath | __init__",
+      "gold_chunks": [
+        {
+          "path": "src/_pytest/config/findpaths.py",
+          "start_line": 271,
+          "end_line": 310
+        }
+      ],
+      "vector": {
+        "first_gold_rank": null,
+        "hit_at_3": false,
+        "hit_at_10": false,
+        "reciprocal_rank": 0.0,
+        "results": [
+          {
+            "chunk_id": 4213,
+            "path": "src/_pytest/config/findpaths.py",
+            "start_line": 391,
+            "end_line": 430,
+            "score": 0.804778
+          },
+          {
+            "chunk_id": 4215,
+            "path": "src/_pytest/config/findpaths.py",
+            "start_line": 451,
+            "end_line": 490,
+            "score": 0.798371
+          },
+          {
+            "chunk_id": 4150,
+            "path": "src/_pytest/config/__init__.py",
+            "start_line": 1741,
+            "end_line": 1780,
+            "score": 0.793699
+          },
+          {
+            "chunk_id": 4214,
+            "path": "src/_pytest/config/findpaths.py",
+            "start_line": 421,
+            "end_line": 460,
+            "score": 0.782633
+          },
+          {
+            "chunk_id": 4216,
+            "path": "src/_pytest/config/findpaths.py",
+            "start_line": 481,
+            "end_line": 501,
+            "score": 0.754515
+          },
+          {
+            "chunk_id": 4133,
+            "path": "src/_pytest/config/__init__.py",
+            "start_line": 1231,
+            "end_line": 1270,
+            "score": 0.752656
+          },
+          {
+            "chunk_id": 4149,
+            "path": "src/_pytest/config/__init__.py",
+            "start_line": 1711,
+            "end_line": 1750,
+            "score": 0.749676
+          },
+          {
+            "chunk_id": 6439,
+            "path": "testing/test_legacypath.py",
+            "start_line": 151,
+            "end_line": 187,
+            "score": 0.749243
+          },
+          {
+            "chunk_id": 4684,
+            "path": "src/_pytest/python.py",
+            "start_line": 691,
+            "end_line": 730,
+            "score": 0.746082
+          },
+          {
+            "chunk_id": 4210,
+            "path": "src/_pytest/config/findpaths.py",
+            "start_line": 301,
+            "end_line": 340,
+            "score": 0.743371
+          }
+        ]
+      },
+      "fts": {
+        "first_gold_rank": 7,
+        "hit_at_3": false,
+        "hit_at_10": true,
+        "reciprocal_rank": 0.14285714285714285,
+        "results": [
+          {
+            "chunk_id": 4149,
+            "path": "src/_pytest/config/__init__.py",
+            "start_line": 1711,
+            "end_line": 1750,
+            "score": 0.060489
+          },
+          {
+            "chunk_id": 4215,
+            "path": "src/_pytest/config/findpaths.py",
+            "start_line": 451,
+            "end_line": 490,
+            "score": 0.056648
+          },
+          {
+            "chunk_id": 4150,
+            "path": "src/_pytest/config/__init__.py",
+            "start_line": 1741,
+            "end_line": 1780,
+            "score": 0.054118
+          },
+          {
+            "chunk_id": 4141,
+            "path": "src/_pytest/config/__init__.py",
+            "start_line": 1471,
+            "end_line": 1510,
+            "score": 0.046472
+          },
+          {
+            "chunk_id": 4213,
+            "path": "src/_pytest/config/findpaths.py",
+            "start_line": 391,
+            "end_line": 430,
+            "score": 0.046064
+          },
+          {
+            "chunk_id": 4214,
+            "path": "src/_pytest/config/findpaths.py",
+            "start_line": 421,
+            "end_line": 460,
+            "score": 0.044721
+          },
+          {
+            "chunk_id": 4209,
+            "path": "src/_pytest/config/findpaths.py",
+            "start_line": 271,
+            "end_line": 310,
+            "score": 0.04424
+          },
+          {
+            "chunk_id": 4145,
+            "path": "src/_pytest/config/__init__.py",
+            "start_line": 1591,
+            "end_line": 1630,
+            "score": 0.042402
+          },
+          {
+            "chunk_id": 4153,
+            "path": "src/_pytest/config/__init__.py",
+            "start_line": 1831,
+            "end_line": 1870,
+            "score": 0.03959
+          },
+          {
+            "chunk_id": 4144,
+            "path": "src/_pytest/config/__init__.py",
+            "start_line": 1561,
+            "end_line": 1600,
+            "score": 0.038919
+          }
+        ]
+      },
+      "hybrid_rrf": {
+        "first_gold_rank": null,
+        "hit_at_3": false,
+        "hit_at_10": false,
+        "reciprocal_rank": 0.0,
+        "results": [
+          {
+            "chunk_id": 4215,
+            "path": "src/_pytest/config/findpaths.py",
+            "start_line": 451,
+            "end_line": 490,
+            "score": 0.032258
+          },
+          {
+            "chunk_id": 4213,
+            "path": "src/_pytest/config/findpaths.py",
+            "start_line": 391,
+            "end_line": 430,
+            "score": 0.031778
+          },
+          {
+            "chunk_id": 4150,
+            "path": "src/_pytest/config/__init__.py",
+            "start_line": 1741,
+            "end_line": 1780,
+            "score": 0.031746
+          },
+          {
+            "chunk_id": 4149,
+            "path": "src/_pytest/config/__init__.py",
+            "start_line": 1711,
+            "end_line": 1750,
+            "score": 0.031319
+          },
+          {
+            "chunk_id": 4214,
+            "path": "src/_pytest/config/findpaths.py",
+            "start_line": 421,
+            "end_line": 460,
+            "score": 0.030777
+          },
+          {
+            "chunk_id": 4133,
+            "path": "src/_pytest/config/__init__.py",
+            "start_line": 1231,
+            "end_line": 1270,
+            "score": 0.028485
+          },
+          {
+            "chunk_id": 4210,
+            "path": "src/_pytest/config/findpaths.py",
+            "start_line": 301,
+            "end_line": 340,
+            "score": 0.026944
+          },
+          {
+            "chunk_id": 4105,
+            "path": "src/_pytest/config/__init__.py",
+            "start_line": 391,
+            "end_line": 430,
+            "score": 0.026857
+          },
+          {
+            "chunk_id": 4141,
+            "path": "src/_pytest/config/__init__.py",
+            "start_line": 1471,
+            "end_line": 1510,
+            "score": 0.015625
+          },
+          {
+            "chunk_id": 4216,
+            "path": "src/_pytest/config/findpaths.py",
+            "start_line": 481,
+            "end_line": 501,
+            "score": 0.015385
+          }
+        ]
+      }
+    },
+    {
+      "id": "task_09_bestrelpath_arg_order",
+      "file": "src/_pytest/nodes.py",
+      "query": "bestrelpath path config rootpath nodes",
+      "fts_or_query": "bestrelpath | path | config | rootpath | nodes",
+      "gold_chunks": [
+        {
+          "path": "src/_pytest/pathlib.py",
+          "start_line": 1111,
+          "end_line": 1150
+        }
+      ],
+      "vector": {
+        "first_gold_rank": null,
+        "hit_at_3": false,
+        "hit_at_10": false,
+        "reciprocal_rank": 0.0,
+        "results": [
+          {
+            "chunk_id": 4423,
+            "path": "src/_pytest/main.py",
+            "start_line": 691,
+            "end_line": 730,
+            "score": 0.730186
+          },
+          {
+            "chunk_id": 6623,
+            "path": "testing/test_pathlib.py",
+            "start_line": 541,
+            "end_line": 580,
+            "score": 0.717345
+          },
+          {
+            "chunk_id": 4356,
+            "path": "src/_pytest/legacypath.py",
+            "start_line": 151,
+            "end_line": 190,
+            "score": 0.716087
+          },
+          {
+            "chunk_id": 6204,
+            "path": "testing/test_conftest.py",
+            "start_line": 811,
+            "end_line": 850,
+            "score": 0.712815
+          },
+          {
+            "chunk_id": 4258,
+            "path": "src/_pytest/doctest.py",
+            "start_line": 601,
+            "end_line": 640,
+            "score": 0.71103
+          },
+          {
+            "chunk_id": 6846,
+            "path": "testing/test_session.py",
+            "start_line": 391,
+            "end_line": 430,
+            "score": 0.703432
+          },
+          {
+            "chunk_id": 4409,
+            "path": "src/_pytest/main.py",
+            "start_line": 271,
+            "end_line": 310,
+            "score": 0.702521
+          },
+          {
+            "chunk_id": 6208,
+            "path": "testing/test_conftest.py",
+            "start_line": 931,
+            "end_line": 970,
+            "score": 0.702388
+          },
+          {
+            "chunk_id": 6579,
+            "path": "testing/test_nodes.py",
+            "start_line": 121,
+            "end_line": 160,
+            "score": 0.69824
+          },
+          {
+            "chunk_id": 3854,
+            "path": "src/_pytest/_py/path.py",
+            "start_line": 451,
+            "end_line": 490,
+            "score": 0.691541
+          }
+        ]
+      },
+      "fts": {
+        "first_gold_rank": null,
+        "hit_at_3": false,
+        "hit_at_10": false,
+        "reciprocal_rank": 0.0,
+        "results": [
+          {
+            "chunk_id": 4631,
+            "path": "src/_pytest/pytester.py",
+            "start_line": 1051,
+            "end_line": 1090,
+            "score": 0.058662
+          },
+          {
+            "chunk_id": 4140,
+            "path": "src/_pytest/config/__init__.py",
+            "start_line": 1441,
+            "end_line": 1480,
+            "score": 0.058175
+          },
+          {
+            "chunk_id": 4518,
+            "path": "src/_pytest/nodes.py",
+            "start_line": 151,
+            "end_line": 190,
+            "score": 0.050129
+          },
+          {
+            "chunk_id": 4630,
+            "path": "src/_pytest/pytester.py",
+            "start_line": 1021,
+            "end_line": 1060,
+            "score": 0.049945
+          },
+          {
+            "chunk_id": 4362,
+            "path": "src/_pytest/legacypath.py",
+            "start_line": 331,
+            "end_line": 370,
+            "score": 0.049508
+          },
+          {
+            "chunk_id": 4420,
+            "path": "src/_pytest/main.py",
+            "start_line": 601,
+            "end_line": 640,
+            "score": 0.048675
+          },
+          {
+            "chunk_id": 4400,
+            "path": "src/_pytest/main.py",
+            "start_line": 1,
+            "end_line": 40,
+            "score": 0.048634
+          },
+          {
+            "chunk_id": 6575,
+            "path": "testing/test_nodes.py",
+            "start_line": 1,
+            "end_line": 40,
+            "score": 0.048296
+          },
+          {
+            "chunk_id": 4144,
+            "path": "src/_pytest/config/__init__.py",
+            "start_line": 1561,
+            "end_line": 1600,
+            "score": 0.046078
+          },
+          {
+            "chunk_id": 4145,
+            "path": "src/_pytest/config/__init__.py",
+            "start_line": 1591,
+            "end_line": 1630,
+            "score": 0.042555
+          }
+        ]
+      },
+      "hybrid_rrf": {
+        "first_gold_rank": null,
+        "hit_at_3": false,
+        "hit_at_10": false,
+        "reciprocal_rank": 0.0,
+        "results": [
+          {
+            "chunk_id": 4362,
+            "path": "src/_pytest/legacypath.py",
+            "start_line": 331,
+            "end_line": 370,
+            "score": 0.029083
+          },
+          {
+            "chunk_id": 4423,
+            "path": "src/_pytest/main.py",
+            "start_line": 691,
+            "end_line": 730,
+            "score": 0.016393
+          },
+          {
+            "chunk_id": 4631,
+            "path": "src/_pytest/pytester.py",
+            "start_line": 1051,
+            "end_line": 1090,
+            "score": 0.016393
+          },
+          {
+            "chunk_id": 6623,
+            "path": "testing/test_pathlib.py",
+            "start_line": 541,
+            "end_line": 580,
+            "score": 0.016129
+          },
+          {
+            "chunk_id": 4140,
+            "path": "src/_pytest/config/__init__.py",
+            "start_line": 1441,
+            "end_line": 1480,
+            "score": 0.016129
+          },
+          {
+            "chunk_id": 4356,
+            "path": "src/_pytest/legacypath.py",
+            "start_line": 151,
+            "end_line": 190,
+            "score": 0.015873
+          },
+          {
+            "chunk_id": 4518,
+            "path": "src/_pytest/nodes.py",
+            "start_line": 151,
+            "end_line": 190,
+            "score": 0.015873
+          },
+          {
+            "chunk_id": 6204,
+            "path": "testing/test_conftest.py",
+            "start_line": 811,
+            "end_line": 850,
+            "score": 0.015625
+          },
+          {
+            "chunk_id": 4630,
+            "path": "src/_pytest/pytester.py",
+            "start_line": 1021,
+            "end_line": 1060,
+            "score": 0.015625
+          },
+          {
+            "chunk_id": 4258,
+            "path": "src/_pytest/doctest.py",
+            "start_line": 601,
+            "end_line": 640,
+            "score": 0.015385
+          }
+        ]
+      }
+    },
+    {
+      "id": "task_10_absolutepath_none_input",
+      "file": "src/_pytest/tmpdir.py",
+      "query": "basetemp absolutepath tmpdir",
+      "fts_or_query": "basetemp | absolutepath | tmpdir",
+      "gold_chunks": [
+        {
+          "path": "src/_pytest/pathlib.py",
+          "start_line": 1081,
+          "end_line": 1120
+        },
+        {
+          "path": "src/_pytest/pathlib.py",
+          "start_line": 1111,
+          "end_line": 1150
+        }
+      ],
+      "vector": {
+        "first_gold_rank": null,
+        "hit_at_3": false,
+        "hit_at_10": false,
+        "reciprocal_rank": 0.0,
+        "results": [
+          {
+            "chunk_id": 4959,
+            "path": "src/_pytest/tmpdir.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.774707
+          },
+          {
+            "chunk_id": 4964,
+            "path": "src/_pytest/tmpdir.py",
+            "start_line": 211,
+            "end_line": 250,
+            "score": 0.76739
+          },
+          {
+            "chunk_id": 7012,
+            "path": "testing/test_tmpdir.py",
+            "start_line": 511,
+            "end_line": 550,
+            "score": 0.760684
+          },
+          {
+            "chunk_id": 4409,
+            "path": "src/_pytest/main.py",
+            "start_line": 271,
+            "end_line": 310,
+            "score": 0.760679
+          },
+          {
+            "chunk_id": 7001,
+            "path": "testing/test_tmpdir.py",
+            "start_line": 181,
+            "end_line": 220,
+            "score": 0.75782
+          },
+          {
+            "chunk_id": 4961,
+            "path": "src/_pytest/tmpdir.py",
+            "start_line": 121,
+            "end_line": 160,
+            "score": 0.746983
+          },
+          {
+            "chunk_id": 4962,
+            "path": "src/_pytest/tmpdir.py",
+            "start_line": 151,
+            "end_line": 190,
+            "score": 0.74644
+          },
+          {
+            "chunk_id": 6436,
+            "path": "testing/test_legacypath.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.742656
+          },
+          {
+            "chunk_id": 6579,
+            "path": "testing/test_nodes.py",
+            "start_line": 121,
+            "end_line": 160,
+            "score": 0.73844
+          },
+          {
+            "chunk_id": 6447,
+            "path": "testing/test_main.py",
+            "start_line": 121,
+            "end_line": 160,
+            "score": 0.738154
+          }
+        ]
+      },
+      "fts": {
+        "first_gold_rank": null,
+        "hit_at_3": false,
+        "hit_at_10": false,
+        "reciprocal_rank": 0.0,
+        "results": [
+          {
+            "chunk_id": 6436,
+            "path": "testing/test_legacypath.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.0509
+          },
+          {
+            "chunk_id": 4964,
+            "path": "src/_pytest/tmpdir.py",
+            "start_line": 211,
+            "end_line": 250,
+            "score": 0.049113
+          },
+          {
+            "chunk_id": 4961,
+            "path": "src/_pytest/tmpdir.py",
+            "start_line": 121,
+            "end_line": 160,
+            "score": 0.045595
+          },
+          {
+            "chunk_id": 4965,
+            "path": "src/_pytest/tmpdir.py",
+            "start_line": 241,
+            "end_line": 280,
+            "score": 0.045595
+          },
+          {
+            "chunk_id": 4960,
+            "path": "src/_pytest/tmpdir.py",
+            "start_line": 91,
+            "end_line": 130,
+            "score": 0.040528
+          },
+          {
+            "chunk_id": 6446,
+            "path": "testing/test_main.py",
+            "start_line": 91,
+            "end_line": 130,
+            "score": 0.032176
+          },
+          {
+            "chunk_id": 5063,
+            "path": "testing/_py/test_local.py",
+            "start_line": 1321,
+            "end_line": 1360,
+            "score": 0.031202
+          },
+          {
+            "chunk_id": 6447,
+            "path": "testing/test_main.py",
+            "start_line": 121,
+            "end_line": 160,
+            "score": 0.030952
+          },
+          {
+            "chunk_id": 4966,
+            "path": "src/_pytest/tmpdir.py",
+            "start_line": 271,
+            "end_line": 310,
+            "score": 0.030635
+          },
+          {
+            "chunk_id": 5051,
+            "path": "testing/_py/test_local.py",
+            "start_line": 961,
+            "end_line": 1000,
+            "score": 0.030635
+          }
+        ]
+      },
+      "hybrid_rrf": {
+        "first_gold_rank": null,
+        "hit_at_3": false,
+        "hit_at_10": false,
+        "reciprocal_rank": 0.0,
+        "results": [
+          {
+            "chunk_id": 4964,
+            "path": "src/_pytest/tmpdir.py",
+            "start_line": 211,
+            "end_line": 250,
+            "score": 0.032258
+          },
+          {
+            "chunk_id": 6436,
+            "path": "testing/test_legacypath.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.031099
+          },
+          {
+            "chunk_id": 4961,
+            "path": "src/_pytest/tmpdir.py",
+            "start_line": 121,
+            "end_line": 160,
+            "score": 0.031025
+          },
+          {
+            "chunk_id": 4959,
+            "path": "src/_pytest/tmpdir.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.030282
+          },
+          {
+            "chunk_id": 6447,
+            "path": "testing/test_main.py",
+            "start_line": 121,
+            "end_line": 160,
+            "score": 0.028992
+          },
+          {
+            "chunk_id": 4409,
+            "path": "src/_pytest/main.py",
+            "start_line": 271,
+            "end_line": 310,
+            "score": 0.028446
+          },
+          {
+            "chunk_id": 5051,
+            "path": "testing/_py/test_local.py",
+            "start_line": 961,
+            "end_line": 1000,
+            "score": 0.026993
+          },
+          {
+            "chunk_id": 7012,
+            "path": "testing/test_tmpdir.py",
+            "start_line": 511,
+            "end_line": 550,
+            "score": 0.015873
+          },
+          {
+            "chunk_id": 4965,
+            "path": "src/_pytest/tmpdir.py",
+            "start_line": 241,
+            "end_line": 280,
+            "score": 0.015625
+          },
+          {
+            "chunk_id": 7001,
+            "path": "testing/test_tmpdir.py",
+            "start_line": 181,
+            "end_line": 220,
+            "score": 0.015385
+          }
+        ]
+      }
+    },
+    {
+      "id": "task_11_stash_key_shared_instance",
+      "file": "src/_pytest/stepwise.py",
+      "query": "stepwise_cache_key stashkey stepwisecacheinfo stepwise",
+      "fts_or_query": "stepwise_cache_key | stashkey | stepwisecacheinfo | stepwise",
+      "gold_chunks": [
+        {
+          "path": "src/_pytest/stash.py",
+          "start_line": 1,
+          "end_line": 40
+        }
+      ],
+      "vector": {
+        "first_gold_rank": 5,
+        "hit_at_3": false,
+        "hit_at_10": true,
+        "reciprocal_rank": 0.2,
+        "results": [
+          {
+            "chunk_id": 4867,
+            "path": "src/_pytest/stepwise.py",
+            "start_line": 91,
+            "end_line": 130,
+            "score": 0.752247
+          },
+          {
+            "chunk_id": 6938,
+            "path": "testing/test_stepwise.py",
+            "start_line": 331,
+            "end_line": 370,
+            "score": 0.745718
+          },
+          {
+            "chunk_id": 4866,
+            "path": "src/_pytest/stepwise.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.740189
+          },
+          {
+            "chunk_id": 6925,
+            "path": "testing/test_stash.py",
+            "start_line": 1,
+            "end_line": 40,
+            "score": 0.73397
+          },
+          {
+            "chunk_id": 4860,
+            "path": "src/_pytest/stash.py",
+            "start_line": 1,
+            "end_line": 40,
+            "score": 0.731718
+          },
+          {
+            "chunk_id": 5988,
+            "path": "testing/test_cacheprovider.py",
+            "start_line": 1531,
+            "end_line": 1570,
+            "score": 0.727779
+          },
+          {
+            "chunk_id": 6926,
+            "path": "testing/test_stash.py",
+            "start_line": 31,
+            "end_line": 69,
+            "score": 0.727185
+          },
+          {
+            "chunk_id": 4863,
+            "path": "src/_pytest/stash.py",
+            "start_line": 91,
+            "end_line": 116,
+            "score": 0.723255
+          },
+          {
+            "chunk_id": 5940,
+            "path": "testing/test_cacheprovider.py",
+            "start_line": 91,
+            "end_line": 130,
+            "score": 0.718011
+          },
+          {
+            "chunk_id": 4034,
+            "path": "src/_pytest/cacheprovider.py",
+            "start_line": 541,
+            "end_line": 580,
+            "score": 0.716171
+          }
+        ]
+      },
+      "fts": {
+        "first_gold_rank": 10,
+        "hit_at_3": false,
+        "hit_at_10": true,
+        "reciprocal_rank": 0.1,
+        "results": [
+          {
+            "chunk_id": 4867,
+            "path": "src/_pytest/stepwise.py",
+            "start_line": 91,
+            "end_line": 130,
+            "score": 0.050319
+          },
+          {
+            "chunk_id": 4866,
+            "path": "src/_pytest/stepwise.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.046078
+          },
+          {
+            "chunk_id": 6937,
+            "path": "testing/test_stepwise.py",
+            "start_line": 301,
+            "end_line": 340,
+            "score": 0.037786
+          },
+          {
+            "chunk_id": 6938,
+            "path": "testing/test_stepwise.py",
+            "start_line": 331,
+            "end_line": 370,
+            "score": 0.037443
+          },
+          {
+            "chunk_id": 4862,
+            "path": "src/_pytest/stash.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.037138
+          },
+          {
+            "chunk_id": 6944,
+            "path": "testing/test_stepwise.py",
+            "start_line": 511,
+            "end_line": 545,
+            "score": 0.036762
+          },
+          {
+            "chunk_id": 6939,
+            "path": "testing/test_stepwise.py",
+            "start_line": 361,
+            "end_line": 400,
+            "score": 0.03588
+          },
+          {
+            "chunk_id": 4863,
+            "path": "src/_pytest/stash.py",
+            "start_line": 91,
+            "end_line": 116,
+            "score": 0.035577
+          },
+          {
+            "chunk_id": 4861,
+            "path": "src/_pytest/stash.py",
+            "start_line": 31,
+            "end_line": 70,
+            "score": 0.03493
+          },
+          {
+            "chunk_id": 4860,
+            "path": "src/_pytest/stash.py",
+            "start_line": 1,
+            "end_line": 40,
+            "score": 0.034345
+          }
+        ]
+      },
+      "hybrid_rrf": {
+        "first_gold_rank": 4,
+        "hit_at_3": false,
+        "hit_at_10": true,
+        "reciprocal_rank": 0.25,
+        "results": [
+          {
+            "chunk_id": 4867,
+            "path": "src/_pytest/stepwise.py",
+            "start_line": 91,
+            "end_line": 130,
+            "score": 0.032787
+          },
+          {
+            "chunk_id": 4866,
+            "path": "src/_pytest/stepwise.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.032002
+          },
+          {
+            "chunk_id": 6938,
+            "path": "testing/test_stepwise.py",
+            "start_line": 331,
+            "end_line": 370,
+            "score": 0.031754
+          },
+          {
+            "chunk_id": 4860,
+            "path": "src/_pytest/stash.py",
+            "start_line": 1,
+            "end_line": 40,
+            "score": 0.02967
+          },
+          {
+            "chunk_id": 4863,
+            "path": "src/_pytest/stash.py",
+            "start_line": 91,
+            "end_line": 116,
+            "score": 0.029412
+          },
+          {
+            "chunk_id": 6944,
+            "path": "testing/test_stepwise.py",
+            "start_line": 511,
+            "end_line": 545,
+            "score": 0.02904
+          },
+          {
+            "chunk_id": 4862,
+            "path": "src/_pytest/stash.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.028898
+          },
+          {
+            "chunk_id": 6939,
+            "path": "testing/test_stepwise.py",
+            "start_line": 361,
+            "end_line": 400,
+            "score": 0.028624
+          },
+          {
+            "chunk_id": 6925,
+            "path": "testing/test_stash.py",
+            "start_line": 1,
+            "end_line": 40,
+            "score": 0.028612
+          },
+          {
+            "chunk_id": 6926,
+            "path": "testing/test_stash.py",
+            "start_line": 31,
+            "end_line": 69,
+            "score": 0.027746
+          }
+        ]
+      }
+    },
+    {
+      "id": "task_12_scope_enum_invalid_value",
+      "file": "src/_pytest/nodes.py",
+      "query": "scope scope_name upper from_user descr node nodes",
+      "fts_or_query": "scope | scope_name | upper | from_user | descr | node | nodes",
+      "gold_chunks": [
+        {
+          "path": "src/_pytest/scope.py",
+          "start_line": 1,
+          "end_line": 40
+        }
+      ],
+      "vector": {
+        "first_gold_rank": null,
+        "hit_at_3": false,
+        "hit_at_10": false,
+        "reciprocal_rank": 0.0,
+        "results": [
+          {
+            "chunk_id": 4843,
+            "path": "src/_pytest/scope.py",
+            "start_line": 61,
+            "end_line": 91,
+            "score": 0.813247
+          },
+          {
+            "chunk_id": 4842,
+            "path": "src/_pytest/scope.py",
+            "start_line": 31,
+            "end_line": 70,
+            "score": 0.757274
+          },
+          {
+            "chunk_id": 4704,
+            "path": "src/_pytest/python.py",
+            "start_line": 1291,
+            "end_line": 1330,
+            "score": 0.751178
+          },
+          {
+            "chunk_id": 4711,
+            "path": "src/_pytest/python.py",
+            "start_line": 1501,
+            "end_line": 1540,
+            "score": 0.733229
+          },
+          {
+            "chunk_id": 6832,
+            "path": "testing/test_scope.py",
+            "start_line": 31,
+            "end_line": 41,
+            "score": 0.732981
+          },
+          {
+            "chunk_id": 4713,
+            "path": "src/_pytest/python.py",
+            "start_line": 1561,
+            "end_line": 1600,
+            "score": 0.730729
+          },
+          {
+            "chunk_id": 5635,
+            "path": "testing/python/metafunc.py",
+            "start_line": 211,
+            "end_line": 250,
+            "score": 0.726067
+          },
+          {
+            "chunk_id": 4712,
+            "path": "src/_pytest/python.py",
+            "start_line": 1531,
+            "end_line": 1570,
+            "score": 0.718148
+          },
+          {
+            "chunk_id": 4519,
+            "path": "src/_pytest/nodes.py",
+            "start_line": 181,
+            "end_line": 220,
+            "score": 0.71462
+          },
+          {
+            "chunk_id": 4710,
+            "path": "src/_pytest/python.py",
+            "start_line": 1471,
+            "end_line": 1510,
+            "score": 0.709153
+          }
+        ]
+      },
+      "fts": {
+        "first_gold_rank": null,
+        "hit_at_3": false,
+        "hit_at_10": false,
+        "reciprocal_rank": 0.0,
+        "results": [
+          {
+            "chunk_id": 4842,
+            "path": "src/_pytest/scope.py",
+            "start_line": 31,
+            "end_line": 70,
+            "score": 0.059267
+          },
+          {
+            "chunk_id": 4843,
+            "path": "src/_pytest/scope.py",
+            "start_line": 61,
+            "end_line": 91,
+            "score": 0.054534
+          },
+          {
+            "chunk_id": 4526,
+            "path": "src/_pytest/nodes.py",
+            "start_line": 391,
+            "end_line": 430,
+            "score": 0.044147
+          },
+          {
+            "chunk_id": 4525,
+            "path": "src/_pytest/nodes.py",
+            "start_line": 361,
+            "end_line": 400,
+            "score": 0.039919
+          },
+          {
+            "chunk_id": 4719,
+            "path": "src/_pytest/python.py",
+            "start_line": 1741,
+            "end_line": 1780,
+            "score": 0.039895
+          },
+          {
+            "chunk_id": 4527,
+            "path": "src/_pytest/nodes.py",
+            "start_line": 421,
+            "end_line": 460,
+            "score": 0.039281
+          },
+          {
+            "chunk_id": 4517,
+            "path": "src/_pytest/nodes.py",
+            "start_line": 121,
+            "end_line": 160,
+            "score": 0.03884
+          },
+          {
+            "chunk_id": 6831,
+            "path": "testing/test_scope.py",
+            "start_line": 1,
+            "end_line": 40,
+            "score": 0.038734
+          },
+          {
+            "chunk_id": 4705,
+            "path": "src/_pytest/python.py",
+            "start_line": 1321,
+            "end_line": 1360,
+            "score": 0.038259
+          },
+          {
+            "chunk_id": 4469,
+            "path": "src/_pytest/mark/structures.py",
+            "start_line": 31,
+            "end_line": 70,
+            "score": 0.038204
+          }
+        ]
+      },
+      "hybrid_rrf": {
+        "first_gold_rank": null,
+        "hit_at_3": false,
+        "hit_at_10": false,
+        "reciprocal_rank": 0.0,
+        "results": [
+          {
+            "chunk_id": 4843,
+            "path": "src/_pytest/scope.py",
+            "start_line": 61,
+            "end_line": 91,
+            "score": 0.032522
+          },
+          {
+            "chunk_id": 4842,
+            "path": "src/_pytest/scope.py",
+            "start_line": 31,
+            "end_line": 70,
+            "score": 0.032522
+          },
+          {
+            "chunk_id": 6832,
+            "path": "testing/test_scope.py",
+            "start_line": 31,
+            "end_line": 41,
+            "score": 0.028898
+          },
+          {
+            "chunk_id": 4711,
+            "path": "src/_pytest/python.py",
+            "start_line": 1501,
+            "end_line": 1540,
+            "score": 0.028612
+          },
+          {
+            "chunk_id": 4517,
+            "path": "src/_pytest/nodes.py",
+            "start_line": 121,
+            "end_line": 160,
+            "score": 0.028083
+          },
+          {
+            "chunk_id": 4519,
+            "path": "src/_pytest/nodes.py",
+            "start_line": 181,
+            "end_line": 220,
+            "score": 0.027651
+          },
+          {
+            "chunk_id": 4704,
+            "path": "src/_pytest/python.py",
+            "start_line": 1291,
+            "end_line": 1330,
+            "score": 0.015873
+          },
+          {
+            "chunk_id": 4526,
+            "path": "src/_pytest/nodes.py",
+            "start_line": 391,
+            "end_line": 430,
+            "score": 0.015873
+          },
+          {
+            "chunk_id": 4525,
+            "path": "src/_pytest/nodes.py",
+            "start_line": 361,
+            "end_line": 400,
+            "score": 0.015625
+          },
+          {
+            "chunk_id": 4719,
+            "path": "src/_pytest/python.py",
+            "start_line": 1741,
+            "end_line": 1780,
+            "score": 0.015385
+          }
+        ]
+      }
+    },
+    {
+      "id": "task_13_getstatementrange_ast_end_inclusive",
+      "file": "src/_pytest/_code/code.py",
+      "query": "start end getstatementrange_ast lineno source lines code",
+      "fts_or_query": "start | end | getstatementrange_ast | lineno | source | lines | code",
+      "gold_chunks": [
+        {
+          "path": "src/_pytest/_code/source.py",
+          "start_line": 211,
+          "end_line": 250
+        }
+      ],
+      "vector": {
+        "first_gold_rank": 1,
+        "hit_at_3": true,
+        "hit_at_10": true,
+        "reciprocal_rank": 1.0,
+        "results": [
+          {
+            "chunk_id": 3792,
+            "path": "src/_pytest/_code/source.py",
+            "start_line": 211,
+            "end_line": 250,
+            "score": 0.797408
+          },
+          {
+            "chunk_id": 5231,
+            "path": "testing/code/test_source.py",
+            "start_line": 121,
+            "end_line": 160,
+            "score": 0.778698
+          },
+          {
+            "chunk_id": 3736,
+            "path": "src/_pytest/_code/code.py",
+            "start_line": 301,
+            "end_line": 340,
+            "score": 0.752385
+          },
+          {
+            "chunk_id": 3791,
+            "path": "src/_pytest/_code/source.py",
+            "start_line": 181,
+            "end_line": 220,
+            "score": 0.747321
+          },
+          {
+            "chunk_id": 5234,
+            "path": "testing/code/test_source.py",
+            "start_line": 211,
+            "end_line": 250,
+            "score": 0.734464
+          },
+          {
+            "chunk_id": 3757,
+            "path": "src/_pytest/_code/code.py",
+            "start_line": 931,
+            "end_line": 970,
+            "score": 0.733793
+          },
+          {
+            "chunk_id": 3788,
+            "path": "src/_pytest/_code/source.py",
+            "start_line": 91,
+            "end_line": 130,
+            "score": 0.733303
+          },
+          {
+            "chunk_id": 3758,
+            "path": "src/_pytest/_code/code.py",
+            "start_line": 961,
+            "end_line": 1000,
+            "score": 0.733265
+          },
+          {
+            "chunk_id": 5232,
+            "path": "testing/code/test_source.py",
+            "start_line": 151,
+            "end_line": 190,
+            "score": 0.730262
+          },
+          {
+            "chunk_id": 3790,
+            "path": "src/_pytest/_code/source.py",
+            "start_line": 151,
+            "end_line": 190,
+            "score": 0.721605
+          }
+        ]
+      },
+      "fts": {
+        "first_gold_rank": 1,
+        "hit_at_3": true,
+        "hit_at_10": true,
+        "reciprocal_rank": 1.0,
+        "results": [
+          {
+            "chunk_id": 3792,
+            "path": "src/_pytest/_code/source.py",
+            "start_line": 211,
+            "end_line": 250,
+            "score": 0.079328
+          },
+          {
+            "chunk_id": 3788,
+            "path": "src/_pytest/_code/source.py",
+            "start_line": 91,
+            "end_line": 130,
+            "score": 0.075578
+          },
+          {
+            "chunk_id": 5241,
+            "path": "testing/code/test_source.py",
+            "start_line": 421,
+            "end_line": 460,
+            "score": 0.072415
+          },
+          {
+            "chunk_id": 3760,
+            "path": "src/_pytest/_code/code.py",
+            "start_line": 1021,
+            "end_line": 1060,
+            "score": 0.054561
+          },
+          {
+            "chunk_id": 3736,
+            "path": "src/_pytest/_code/code.py",
+            "start_line": 301,
+            "end_line": 340,
+            "score": 0.054128
+          },
+          {
+            "chunk_id": 3787,
+            "path": "src/_pytest/_code/source.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.05381
+          },
+          {
+            "chunk_id": 3759,
+            "path": "src/_pytest/_code/code.py",
+            "start_line": 991,
+            "end_line": 1030,
+            "score": 0.050582
+          },
+          {
+            "chunk_id": 5242,
+            "path": "testing/code/test_source.py",
+            "start_line": 451,
+            "end_line": 490,
+            "score": 0.045803
+          },
+          {
+            "chunk_id": 3790,
+            "path": "src/_pytest/_code/source.py",
+            "start_line": 151,
+            "end_line": 190,
+            "score": 0.045595
+          },
+          {
+            "chunk_id": 5180,
+            "path": "testing/code/test_excinfo.py",
+            "start_line": 1231,
+            "end_line": 1270,
+            "score": 0.044539
+          }
+        ]
+      },
+      "hybrid_rrf": {
+        "first_gold_rank": 1,
+        "hit_at_3": true,
+        "hit_at_10": true,
+        "reciprocal_rank": 1.0,
+        "results": [
+          {
+            "chunk_id": 3792,
+            "path": "src/_pytest/_code/source.py",
+            "start_line": 211,
+            "end_line": 250,
+            "score": 0.032787
+          },
+          {
+            "chunk_id": 3736,
+            "path": "src/_pytest/_code/code.py",
+            "start_line": 301,
+            "end_line": 340,
+            "score": 0.031258
+          },
+          {
+            "chunk_id": 3788,
+            "path": "src/_pytest/_code/source.py",
+            "start_line": 91,
+            "end_line": 130,
+            "score": 0.031054
+          },
+          {
+            "chunk_id": 5231,
+            "path": "testing/code/test_source.py",
+            "start_line": 121,
+            "end_line": 160,
+            "score": 0.029462
+          },
+          {
+            "chunk_id": 3758,
+            "path": "src/_pytest/_code/code.py",
+            "start_line": 961,
+            "end_line": 1000,
+            "score": 0.02879
+          },
+          {
+            "chunk_id": 3790,
+            "path": "src/_pytest/_code/source.py",
+            "start_line": 151,
+            "end_line": 190,
+            "score": 0.028778
+          },
+          {
+            "chunk_id": 5233,
+            "path": "testing/code/test_source.py",
+            "start_line": 181,
+            "end_line": 220,
+            "score": 0.026519
+          },
+          {
+            "chunk_id": 3982,
+            "path": "src/_pytest/assertion/rewrite.py",
+            "start_line": 631,
+            "end_line": 670,
+            "score": 0.026491
+          },
+          {
+            "chunk_id": 5241,
+            "path": "testing/code/test_source.py",
+            "start_line": 421,
+            "end_line": 460,
+            "score": 0.015873
+          },
+          {
+            "chunk_id": 3791,
+            "path": "src/_pytest/_code/source.py",
+            "start_line": 181,
+            "end_line": 220,
+            "score": 0.015625
+          }
+        ]
+      }
+    },
+    {
+      "id": "task_14_syspath_prepend_none",
+      "file": "src/_pytest/pytester.py",
+      "query": "path syspathinsert pathlike _monkeypatch syspath_prepend pytester",
+      "fts_or_query": "path | syspathinsert | pathlike | _monkeypatch | syspath_prepend | pytester",
+      "gold_chunks": [
+        {
+          "path": "src/_pytest/monkeypatch.py",
+          "start_line": 361,
+          "end_line": 400
+        },
+        {
+          "path": "src/_pytest/monkeypatch.py",
+          "start_line": 391,
+          "end_line": 430
+        }
+      ],
+      "vector": {
+        "first_gold_rank": null,
+        "hit_at_3": false,
+        "hit_at_10": false,
+        "reciprocal_rank": 0.0,
+        "results": [
+          {
+            "chunk_id": 6654,
+            "path": "testing/test_pathlib.py",
+            "start_line": 1471,
+            "end_line": 1510,
+            "score": 0.819091
+          },
+          {
+            "chunk_id": 4627,
+            "path": "src/_pytest/pytester.py",
+            "start_line": 931,
+            "end_line": 970,
+            "score": 0.81838
+          },
+          {
+            "chunk_id": 6555,
+            "path": "testing/test_monkeypatch.py",
+            "start_line": 361,
+            "end_line": 400,
+            "score": 0.814194
+          },
+          {
+            "chunk_id": 6120,
+            "path": "testing/test_collection.py",
+            "start_line": 1351,
+            "end_line": 1390,
+            "score": 0.809372
+          },
+          {
+            "chunk_id": 6713,
+            "path": "testing/test_pytester.py",
+            "start_line": 871,
+            "end_line": 910,
+            "score": 0.80274
+          },
+          {
+            "chunk_id": 5096,
+            "path": "testing/acceptance_test.py",
+            "start_line": 721,
+            "end_line": 760,
+            "score": 0.791548
+          },
+          {
+            "chunk_id": 4622,
+            "path": "src/_pytest/pytester.py",
+            "start_line": 781,
+            "end_line": 820,
+            "score": 0.784299
+          },
+          {
+            "chunk_id": 6705,
+            "path": "testing/test_pytester.py",
+            "start_line": 631,
+            "end_line": 670,
+            "score": 0.782991
+          },
+          {
+            "chunk_id": 6187,
+            "path": "testing/test_conftest.py",
+            "start_line": 301,
+            "end_line": 340,
+            "score": 0.782274
+          },
+          {
+            "chunk_id": 6245,
+            "path": "testing/test_debugging.py",
+            "start_line": 931,
+            "end_line": 970,
+            "score": 0.781954
+          }
+        ]
+      },
+      "fts": {
+        "first_gold_rank": null,
+        "hit_at_3": false,
+        "hit_at_10": false,
+        "reciprocal_rank": 0.0,
+        "results": [
+          {
+            "chunk_id": 6555,
+            "path": "testing/test_monkeypatch.py",
+            "start_line": 361,
+            "end_line": 400,
+            "score": 0.061594
+          },
+          {
+            "chunk_id": 5095,
+            "path": "testing/acceptance_test.py",
+            "start_line": 691,
+            "end_line": 730,
+            "score": 0.053073
+          },
+          {
+            "chunk_id": 6654,
+            "path": "testing/test_pathlib.py",
+            "start_line": 1471,
+            "end_line": 1510,
+            "score": 0.049464
+          },
+          {
+            "chunk_id": 5096,
+            "path": "testing/acceptance_test.py",
+            "start_line": 721,
+            "end_line": 760,
+            "score": 0.046559
+          },
+          {
+            "chunk_id": 6556,
+            "path": "testing/test_monkeypatch.py",
+            "start_line": 391,
+            "end_line": 430,
+            "score": 0.046041
+          },
+          {
+            "chunk_id": 6653,
+            "path": "testing/test_pathlib.py",
+            "start_line": 1441,
+            "end_line": 1480,
+            "score": 0.046013
+          },
+          {
+            "chunk_id": 6658,
+            "path": "testing/test_pathlib.py",
+            "start_line": 1591,
+            "end_line": 1630,
+            "score": 0.045999
+          },
+          {
+            "chunk_id": 5094,
+            "path": "testing/acceptance_test.py",
+            "start_line": 661,
+            "end_line": 700,
+            "score": 0.045833
+          },
+          {
+            "chunk_id": 6136,
+            "path": "testing/test_collection.py",
+            "start_line": 1831,
+            "end_line": 1870,
+            "score": 0.043526
+          },
+          {
+            "chunk_id": 6566,
+            "path": "testing/test_monkeypatch.py",
+            "start_line": 691,
+            "end_line": 730,
+            "score": 0.042217
+          }
+        ]
+      },
+      "hybrid_rrf": {
+        "first_gold_rank": null,
+        "hit_at_3": false,
+        "hit_at_10": false,
+        "reciprocal_rank": 0.0,
+        "results": [
+          {
+            "chunk_id": 6654,
+            "path": "testing/test_pathlib.py",
+            "start_line": 1471,
+            "end_line": 1510,
+            "score": 0.032266
+          },
+          {
+            "chunk_id": 6555,
+            "path": "testing/test_monkeypatch.py",
+            "start_line": 361,
+            "end_line": 400,
+            "score": 0.032266
+          },
+          {
+            "chunk_id": 5096,
+            "path": "testing/acceptance_test.py",
+            "start_line": 721,
+            "end_line": 760,
+            "score": 0.030777
+          },
+          {
+            "chunk_id": 4627,
+            "path": "src/_pytest/pytester.py",
+            "start_line": 931,
+            "end_line": 970,
+            "score": 0.02895
+          },
+          {
+            "chunk_id": 6566,
+            "path": "testing/test_monkeypatch.py",
+            "start_line": 691,
+            "end_line": 730,
+            "score": 0.027619
+          },
+          {
+            "chunk_id": 5095,
+            "path": "testing/acceptance_test.py",
+            "start_line": 691,
+            "end_line": 730,
+            "score": 0.016129
+          },
+          {
+            "chunk_id": 6120,
+            "path": "testing/test_collection.py",
+            "start_line": 1351,
+            "end_line": 1390,
+            "score": 0.015625
+          },
+          {
+            "chunk_id": 6713,
+            "path": "testing/test_pytester.py",
+            "start_line": 871,
+            "end_line": 910,
+            "score": 0.015385
+          },
+          {
+            "chunk_id": 6556,
+            "path": "testing/test_monkeypatch.py",
+            "start_line": 391,
+            "end_line": 430,
+            "score": 0.015385
+          },
+          {
+            "chunk_id": 6653,
+            "path": "testing/test_pathlib.py",
+            "start_line": 1441,
+            "end_line": 1480,
+            "score": 0.015152
+          }
+        ]
+      }
+    },
+    {
+      "id": "task_15_test_report_from_item_and_call",
+      "file": "src/_pytest/runner.py",
+      "query": "testreport nodeid item outcome passed when from_item_and_call call longrepr runner",
+      "fts_or_query": "testreport | nodeid | item | outcome | passed | when | from_item_and_call | call | longrepr | runner",
+      "gold_chunks": [
+        {
+          "path": "src/_pytest/reports.py",
+          "start_line": 301,
+          "end_line": 340
+        }
+      ],
+      "vector": {
+        "first_gold_rank": null,
+        "hit_at_3": false,
+        "hit_at_10": false,
+        "reciprocal_rank": 0.0,
+        "results": [
+          {
+            "chunk_id": 4808,
+            "path": "src/_pytest/reports.py",
+            "start_line": 511,
+            "end_line": 550,
+            "score": 0.830346
+          },
+          {
+            "chunk_id": 6749,
+            "path": "testing/test_reports.py",
+            "start_line": 31,
+            "end_line": 70,
+            "score": 0.812634
+          },
+          {
+            "chunk_id": 6788,
+            "path": "testing/test_runner.py",
+            "start_line": 601,
+            "end_line": 640,
+            "score": 0.812181
+          },
+          {
+            "chunk_id": 4812,
+            "path": "src/_pytest/reports.py",
+            "start_line": 631,
+            "end_line": 670,
+            "score": 0.80826
+          },
+          {
+            "chunk_id": 4803,
+            "path": "src/_pytest/reports.py",
+            "start_line": 361,
+            "end_line": 400,
+            "score": 0.803485
+          },
+          {
+            "chunk_id": 4807,
+            "path": "src/_pytest/reports.py",
+            "start_line": 481,
+            "end_line": 520,
+            "score": 0.798102
+          },
+          {
+            "chunk_id": 4793,
+            "path": "src/_pytest/reports.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.789258
+          },
+          {
+            "chunk_id": 6751,
+            "path": "testing/test_reports.py",
+            "start_line": 91,
+            "end_line": 130,
+            "score": 0.785225
+          },
+          {
+            "chunk_id": 6073,
+            "path": "testing/test_collect_imported_tests.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.784388
+          },
+          {
+            "chunk_id": 6761,
+            "path": "testing/test_reports.py",
+            "start_line": 391,
+            "end_line": 430,
+            "score": 0.783763
+          }
+        ]
+      },
+      "fts": {
+        "first_gold_rank": null,
+        "hit_at_3": false,
+        "hit_at_10": false,
+        "reciprocal_rank": 0.0,
+        "results": [
+          {
+            "chunk_id": 4804,
+            "path": "src/_pytest/reports.py",
+            "start_line": 391,
+            "end_line": 430,
+            "score": 0.066328
+          },
+          {
+            "chunk_id": 4803,
+            "path": "src/_pytest/reports.py",
+            "start_line": 361,
+            "end_line": 400,
+            "score": 0.059258
+          },
+          {
+            "chunk_id": 4802,
+            "path": "src/_pytest/reports.py",
+            "start_line": 331,
+            "end_line": 370,
+            "score": 0.048423
+          },
+          {
+            "chunk_id": 6573,
+            "path": "testing/test_nodeid.py",
+            "start_line": 151,
+            "end_line": 190,
+            "score": 0.048157
+          },
+          {
+            "chunk_id": 4302,
+            "path": "src/_pytest/hookspec.py",
+            "start_line": 631,
+            "end_line": 670,
+            "score": 0.04394
+          },
+          {
+            "chunk_id": 4792,
+            "path": "src/_pytest/reports.py",
+            "start_line": 31,
+            "end_line": 70,
+            "score": 0.04177
+          },
+          {
+            "chunk_id": 4301,
+            "path": "src/_pytest/hookspec.py",
+            "start_line": 601,
+            "end_line": 640,
+            "score": 0.041232
+          },
+          {
+            "chunk_id": 4807,
+            "path": "src/_pytest/reports.py",
+            "start_line": 481,
+            "end_line": 520,
+            "score": 0.040957
+          },
+          {
+            "chunk_id": 6574,
+            "path": "testing/test_nodeid.py",
+            "start_line": 181,
+            "end_line": 192,
+            "score": 0.040682
+          },
+          {
+            "chunk_id": 4826,
+            "path": "src/_pytest/runner.py",
+            "start_line": 301,
+            "end_line": 340,
+            "score": 0.040605
+          }
+        ]
+      },
+      "hybrid_rrf": {
+        "first_gold_rank": null,
+        "hit_at_3": false,
+        "hit_at_10": false,
+        "reciprocal_rank": 0.0,
+        "results": [
+          {
+            "chunk_id": 4803,
+            "path": "src/_pytest/reports.py",
+            "start_line": 361,
+            "end_line": 400,
+            "score": 0.031514
+          },
+          {
+            "chunk_id": 4808,
+            "path": "src/_pytest/reports.py",
+            "start_line": 511,
+            "end_line": 550,
+            "score": 0.030092
+          },
+          {
+            "chunk_id": 4807,
+            "path": "src/_pytest/reports.py",
+            "start_line": 481,
+            "end_line": 520,
+            "score": 0.029857
+          },
+          {
+            "chunk_id": 4804,
+            "path": "src/_pytest/reports.py",
+            "start_line": 391,
+            "end_line": 430,
+            "score": 0.028893
+          },
+          {
+            "chunk_id": 4812,
+            "path": "src/_pytest/reports.py",
+            "start_line": 631,
+            "end_line": 670,
+            "score": 0.028612
+          },
+          {
+            "chunk_id": 6574,
+            "path": "testing/test_nodeid.py",
+            "start_line": 181,
+            "end_line": 192,
+            "score": 0.028577
+          },
+          {
+            "chunk_id": 4802,
+            "path": "src/_pytest/reports.py",
+            "start_line": 331,
+            "end_line": 370,
+            "score": 0.028531
+          },
+          {
+            "chunk_id": 6749,
+            "path": "testing/test_reports.py",
+            "start_line": 31,
+            "end_line": 70,
+            "score": 0.016129
+          },
+          {
+            "chunk_id": 6788,
+            "path": "testing/test_runner.py",
+            "start_line": 601,
+            "end_line": 640,
+            "score": 0.015873
+          },
+          {
+            "chunk_id": 6573,
+            "path": "testing/test_nodeid.py",
+            "start_line": 151,
+            "end_line": 190,
+            "score": 0.015625
+          }
+        ]
+      }
+    },
+    {
+      "id": "task_16_outcomes_failed_not_exception",
+      "file": "src/_pytest/skipping.py",
+      "query": "exception exc failed item runtest skipping",
+      "fts_or_query": "exception | exc | failed | item | runtest | skipping",
+      "gold_chunks": [
+        {
+          "path": "src/_pytest/outcomes.py",
+          "start_line": 31,
+          "end_line": 70
+        },
+        {
+          "path": "src/_pytest/outcomes.py",
+          "start_line": 61,
+          "end_line": 100
+        }
+      ],
+      "vector": {
+        "first_gold_rank": null,
+        "hit_at_3": false,
+        "hit_at_10": false,
+        "reciprocal_rank": 0.0,
+        "results": [
+          {
+            "chunk_id": 4826,
+            "path": "src/_pytest/runner.py",
+            "start_line": 301,
+            "end_line": 340,
+            "score": 0.774106
+          },
+          {
+            "chunk_id": 4245,
+            "path": "src/_pytest/doctest.py",
+            "start_line": 211,
+            "end_line": 250,
+            "score": 0.767323
+          },
+          {
+            "chunk_id": 4825,
+            "path": "src/_pytest/runner.py",
+            "start_line": 271,
+            "end_line": 310,
+            "score": 0.767126
+          },
+          {
+            "chunk_id": 6310,
+            "path": "testing/test_doctest.py",
+            "start_line": 1441,
+            "end_line": 1480,
+            "score": 0.766062
+          },
+          {
+            "chunk_id": 4858,
+            "path": "src/_pytest/skipping.py",
+            "start_line": 301,
+            "end_line": 340,
+            "score": 0.765383
+          },
+          {
+            "chunk_id": 6804,
+            "path": "testing/test_runner.py",
+            "start_line": 1081,
+            "end_line": 1120,
+            "score": 0.758199
+          },
+          {
+            "chunk_id": 4805,
+            "path": "src/_pytest/reports.py",
+            "start_line": 421,
+            "end_line": 460,
+            "score": 0.754347
+          },
+          {
+            "chunk_id": 4660,
+            "path": "src/_pytest/pytester_assertions.py",
+            "start_line": 61,
+            "end_line": 74,
+            "score": 0.752013
+          },
+          {
+            "chunk_id": 6087,
+            "path": "testing/test_collection.py",
+            "start_line": 361,
+            "end_line": 400,
+            "score": 0.750825
+          },
+          {
+            "chunk_id": 6790,
+            "path": "testing/test_runner.py",
+            "start_line": 661,
+            "end_line": 700,
+            "score": 0.746104
+          }
+        ]
+      },
+      "fts": {
+        "first_gold_rank": null,
+        "hit_at_3": false,
+        "hit_at_10": false,
+        "reciprocal_rank": 0.0,
+        "results": [
+          {
+            "chunk_id": 4879,
+            "path": "src/_pytest/subtests.py",
+            "start_line": 241,
+            "end_line": 280,
+            "score": 0.063044
+          },
+          {
+            "chunk_id": 4987,
+            "path": "src/_pytest/unittest.py",
+            "start_line": 451,
+            "end_line": 490,
+            "score": 0.060705
+          },
+          {
+            "chunk_id": 4991,
+            "path": "src/_pytest/unittest.py",
+            "start_line": 571,
+            "end_line": 610,
+            "score": 0.054115
+          },
+          {
+            "chunk_id": 6804,
+            "path": "testing/test_runner.py",
+            "start_line": 1081,
+            "end_line": 1120,
+            "score": 0.053545
+          },
+          {
+            "chunk_id": 4824,
+            "path": "src/_pytest/runner.py",
+            "start_line": 241,
+            "end_line": 280,
+            "score": 0.052445
+          },
+          {
+            "chunk_id": 4869,
+            "path": "src/_pytest/stepwise.py",
+            "start_line": 151,
+            "end_line": 190,
+            "score": 0.051476
+          },
+          {
+            "chunk_id": 6772,
+            "path": "testing/test_runner.py",
+            "start_line": 121,
+            "end_line": 160,
+            "score": 0.051012
+          },
+          {
+            "chunk_id": 4976,
+            "path": "src/_pytest/unittest.py",
+            "start_line": 121,
+            "end_line": 160,
+            "score": 0.050205
+          },
+          {
+            "chunk_id": 4826,
+            "path": "src/_pytest/runner.py",
+            "start_line": 301,
+            "end_line": 340,
+            "score": 0.049113
+          },
+          {
+            "chunk_id": 4986,
+            "path": "src/_pytest/unittest.py",
+            "start_line": 421,
+            "end_line": 460,
+            "score": 0.049113
+          }
+        ]
+      },
+      "hybrid_rrf": {
+        "first_gold_rank": null,
+        "hit_at_3": false,
+        "hit_at_10": false,
+        "reciprocal_rank": 0.0,
+        "results": [
+          {
+            "chunk_id": 4826,
+            "path": "src/_pytest/runner.py",
+            "start_line": 301,
+            "end_line": 340,
+            "score": 0.030886
+          },
+          {
+            "chunk_id": 6804,
+            "path": "testing/test_runner.py",
+            "start_line": 1081,
+            "end_line": 1120,
+            "score": 0.030777
+          },
+          {
+            "chunk_id": 4800,
+            "path": "src/_pytest/reports.py",
+            "start_line": 271,
+            "end_line": 310,
+            "score": 0.027072
+          },
+          {
+            "chunk_id": 4879,
+            "path": "src/_pytest/subtests.py",
+            "start_line": 241,
+            "end_line": 280,
+            "score": 0.016393
+          },
+          {
+            "chunk_id": 4245,
+            "path": "src/_pytest/doctest.py",
+            "start_line": 211,
+            "end_line": 250,
+            "score": 0.016129
+          },
+          {
+            "chunk_id": 4987,
+            "path": "src/_pytest/unittest.py",
+            "start_line": 451,
+            "end_line": 490,
+            "score": 0.016129
+          },
+          {
+            "chunk_id": 4825,
+            "path": "src/_pytest/runner.py",
+            "start_line": 271,
+            "end_line": 310,
+            "score": 0.015873
+          },
+          {
+            "chunk_id": 4991,
+            "path": "src/_pytest/unittest.py",
+            "start_line": 571,
+            "end_line": 610,
+            "score": 0.015873
+          },
+          {
+            "chunk_id": 6310,
+            "path": "testing/test_doctest.py",
+            "start_line": 1441,
+            "end_line": 1480,
+            "score": 0.015625
+          },
+          {
+            "chunk_id": 4858,
+            "path": "src/_pytest/skipping.py",
+            "start_line": 301,
+            "end_line": 340,
+            "score": 0.015385
+          }
+        ]
+      }
+    },
+    {
+      "id": "task_17_truncate_explanation_signature",
+      "file": "src/_pytest/assertion/util.py",
+      "query": "_truncate_explanation lines limit_lines max_lines limit_chars max_chars util",
+      "fts_or_query": "_truncate_explanation | lines | limit_lines | max_lines | limit_chars | max_chars | util",
+      "gold_chunks": [
+        {
+          "path": "src/_pytest/assertion/truncate.py",
+          "start_line": 91,
+          "end_line": 130
+        }
+      ],
+      "vector": {
+        "first_gold_rank": 4,
+        "hit_at_3": false,
+        "hit_at_10": true,
+        "reciprocal_rank": 0.25,
+        "results": [
+          {
+            "chunk_id": 4007,
+            "path": "src/_pytest/assertion/truncate.py",
+            "start_line": 121,
+            "end_line": 160,
+            "score": 0.845194
+          },
+          {
+            "chunk_id": 4004,
+            "path": "src/_pytest/assertion/truncate.py",
+            "start_line": 31,
+            "end_line": 70,
+            "score": 0.839388
+          },
+          {
+            "chunk_id": 4008,
+            "path": "src/_pytest/assertion/truncate.py",
+            "start_line": 151,
+            "end_line": 172,
+            "score": 0.822214
+          },
+          {
+            "chunk_id": 4006,
+            "path": "src/_pytest/assertion/truncate.py",
+            "start_line": 91,
+            "end_line": 130,
+            "score": 0.794986
+          },
+          {
+            "chunk_id": 3799,
+            "path": "src/_pytest/_io/pprint.py",
+            "start_line": 121,
+            "end_line": 160,
+            "score": 0.775725
+          },
+          {
+            "chunk_id": 3956,
+            "path": "src/_pytest/assertion/compare_text.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.771715
+          },
+          {
+            "chunk_id": 3953,
+            "path": "src/_pytest/assertion/_typing.py",
+            "start_line": 1,
+            "end_line": 35,
+            "score": 0.76751
+          },
+          {
+            "chunk_id": 3798,
+            "path": "src/_pytest/_io/pprint.py",
+            "start_line": 91,
+            "end_line": 130,
+            "score": 0.760342
+          },
+          {
+            "chunk_id": 4003,
+            "path": "src/_pytest/assertion/truncate.py",
+            "start_line": 1,
+            "end_line": 40,
+            "score": 0.753702
+          },
+          {
+            "chunk_id": 4005,
+            "path": "src/_pytest/assertion/truncate.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.746294
+          }
+        ]
+      },
+      "fts": {
+        "first_gold_rank": 4,
+        "hit_at_3": false,
+        "hit_at_10": true,
+        "reciprocal_rank": 0.25,
+        "results": [
+          {
+            "chunk_id": 4004,
+            "path": "src/_pytest/assertion/truncate.py",
+            "start_line": 31,
+            "end_line": 70,
+            "score": 0.072987
+          },
+          {
+            "chunk_id": 4007,
+            "path": "src/_pytest/assertion/truncate.py",
+            "start_line": 121,
+            "end_line": 160,
+            "score": 0.066587
+          },
+          {
+            "chunk_id": 4005,
+            "path": "src/_pytest/assertion/truncate.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.065305
+          },
+          {
+            "chunk_id": 4006,
+            "path": "src/_pytest/assertion/truncate.py",
+            "start_line": 91,
+            "end_line": 130,
+            "score": 0.062952
+          },
+          {
+            "chunk_id": 3953,
+            "path": "src/_pytest/assertion/_typing.py",
+            "start_line": 1,
+            "end_line": 35,
+            "score": 0.060661
+          },
+          {
+            "chunk_id": 4008,
+            "path": "src/_pytest/assertion/truncate.py",
+            "start_line": 151,
+            "end_line": 172,
+            "score": 0.058682
+          },
+          {
+            "chunk_id": 4003,
+            "path": "src/_pytest/assertion/truncate.py",
+            "start_line": 1,
+            "end_line": 40,
+            "score": 0.056979
+          },
+          {
+            "chunk_id": 3933,
+            "path": "src/_pytest/assertion/__init__.py",
+            "start_line": 211,
+            "end_line": 250,
+            "score": 0.055124
+          },
+          {
+            "chunk_id": 3943,
+            "path": "src/_pytest/assertion/_compare_sequence.py",
+            "start_line": 1,
+            "end_line": 40,
+            "score": 0.039784
+          },
+          {
+            "chunk_id": 3798,
+            "path": "src/_pytest/_io/pprint.py",
+            "start_line": 91,
+            "end_line": 130,
+            "score": 0.039347
+          }
+        ]
+      },
+      "hybrid_rrf": {
+        "first_gold_rank": 3,
+        "hit_at_3": true,
+        "hit_at_10": true,
+        "reciprocal_rank": 0.3333333333333333,
+        "results": [
+          {
+            "chunk_id": 4007,
+            "path": "src/_pytest/assertion/truncate.py",
+            "start_line": 121,
+            "end_line": 160,
+            "score": 0.032522
+          },
+          {
+            "chunk_id": 4004,
+            "path": "src/_pytest/assertion/truncate.py",
+            "start_line": 31,
+            "end_line": 70,
+            "score": 0.032522
+          },
+          {
+            "chunk_id": 4006,
+            "path": "src/_pytest/assertion/truncate.py",
+            "start_line": 91,
+            "end_line": 130,
+            "score": 0.03125
+          },
+          {
+            "chunk_id": 4008,
+            "path": "src/_pytest/assertion/truncate.py",
+            "start_line": 151,
+            "end_line": 172,
+            "score": 0.031025
+          },
+          {
+            "chunk_id": 3953,
+            "path": "src/_pytest/assertion/_typing.py",
+            "start_line": 1,
+            "end_line": 35,
+            "score": 0.03031
+          },
+          {
+            "chunk_id": 4005,
+            "path": "src/_pytest/assertion/truncate.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.030159
+          },
+          {
+            "chunk_id": 3799,
+            "path": "src/_pytest/_io/pprint.py",
+            "start_line": 121,
+            "end_line": 160,
+            "score": 0.029469
+          },
+          {
+            "chunk_id": 4003,
+            "path": "src/_pytest/assertion/truncate.py",
+            "start_line": 1,
+            "end_line": 40,
+            "score": 0.029418
+          },
+          {
+            "chunk_id": 3798,
+            "path": "src/_pytest/_io/pprint.py",
+            "start_line": 91,
+            "end_line": 130,
+            "score": 0.028992
+          },
+          {
+            "chunk_id": 5369,
+            "path": "testing/io/test_pprint.py",
+            "start_line": 541,
+            "end_line": 580,
+            "score": 0.027222
+          }
+        ]
+      }
+    },
+    {
+      "id": "task_18_isnamedtuple_false_positive",
+      "file": "src/_pytest/assertion/util.py",
+      "query": "isinstance left getattr _fields isnamedtuple right util",
+      "fts_or_query": "isinstance | left | getattr | _fields | isnamedtuple | right | util",
+      "gold_chunks": [
+        {
+          "path": "src/_pytest/assertion/_guards.py",
+          "start_line": 1,
+          "end_line": 40
+        }
+      ],
+      "vector": {
+        "first_gold_rank": 1,
+        "hit_at_3": true,
+        "hit_at_10": true,
+        "reciprocal_rank": 1.0,
+        "results": [
+          {
+            "chunk_id": 3951,
+            "path": "src/_pytest/assertion/_guards.py",
+            "start_line": 1,
+            "end_line": 40,
+            "score": 0.795424
+          },
+          {
+            "chunk_id": 4511,
+            "path": "src/_pytest/nodeid.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.767664
+          },
+          {
+            "chunk_id": 3937,
+            "path": "src/_pytest/assertion/_compare_any.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.766095
+          },
+          {
+            "chunk_id": 3938,
+            "path": "src/_pytest/assertion/_compare_any.py",
+            "start_line": 91,
+            "end_line": 130,
+            "score": 0.760616
+          },
+          {
+            "chunk_id": 3939,
+            "path": "src/_pytest/assertion/_compare_any.py",
+            "start_line": 121,
+            "end_line": 150,
+            "score": 0.749956
+          },
+          {
+            "chunk_id": 4501,
+            "path": "src/_pytest/monkeypatch.py",
+            "start_line": 241,
+            "end_line": 280,
+            "score": 0.749471
+          },
+          {
+            "chunk_id": 3946,
+            "path": "src/_pytest/assertion/_compare_sequence.py",
+            "start_line": 91,
+            "end_line": 128,
+            "score": 0.746898
+          },
+          {
+            "chunk_id": 5525,
+            "path": "testing/python/approx.py",
+            "start_line": 1081,
+            "end_line": 1120,
+            "score": 0.745805
+          },
+          {
+            "chunk_id": 5769,
+            "path": "testing/python/raises_group.py",
+            "start_line": 901,
+            "end_line": 940,
+            "score": 0.745674
+          },
+          {
+            "chunk_id": 5300,
+            "path": "testing/example_scripts/dataclasses/test_compare_dataclasses_field_comparison_off.py",
+            "start_line": 1,
+            "end_line": 16,
+            "score": 0.745362
+          }
+        ]
+      },
+      "fts": {
+        "first_gold_rank": 7,
+        "hit_at_3": false,
+        "hit_at_10": true,
+        "reciprocal_rank": 0.14285714285714285,
+        "results": [
+          {
+            "chunk_id": 3938,
+            "path": "src/_pytest/assertion/_compare_any.py",
+            "start_line": 91,
+            "end_line": 130,
+            "score": 0.059507
+          },
+          {
+            "chunk_id": 3937,
+            "path": "src/_pytest/assertion/_compare_any.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.047521
+          },
+          {
+            "chunk_id": 3939,
+            "path": "src/_pytest/assertion/_compare_any.py",
+            "start_line": 121,
+            "end_line": 150,
+            "score": 0.04647
+          },
+          {
+            "chunk_id": 3936,
+            "path": "src/_pytest/assertion/_compare_any.py",
+            "start_line": 31,
+            "end_line": 70,
+            "score": 0.043453
+          },
+          {
+            "chunk_id": 3945,
+            "path": "src/_pytest/assertion/_compare_sequence.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.039546
+          },
+          {
+            "chunk_id": 4013,
+            "path": "src/_pytest/assertion/util.py",
+            "start_line": 121,
+            "end_line": 160,
+            "score": 0.037601
+          },
+          {
+            "chunk_id": 3951,
+            "path": "src/_pytest/assertion/_guards.py",
+            "start_line": 1,
+            "end_line": 40,
+            "score": 0.03691
+          },
+          {
+            "chunk_id": 3944,
+            "path": "src/_pytest/assertion/_compare_sequence.py",
+            "start_line": 31,
+            "end_line": 70,
+            "score": 0.036278
+          },
+          {
+            "chunk_id": 5836,
+            "path": "testing/test_assertrewrite.py",
+            "start_line": 961,
+            "end_line": 1000,
+            "score": 0.034497
+          },
+          {
+            "chunk_id": 3940,
+            "path": "src/_pytest/assertion/_compare_mapping.py",
+            "start_line": 1,
+            "end_line": 40,
+            "score": 0.031904
+          }
+        ]
+      },
+      "hybrid_rrf": {
+        "first_gold_rank": 3,
+        "hit_at_3": true,
+        "hit_at_10": true,
+        "reciprocal_rank": 0.3333333333333333,
+        "results": [
+          {
+            "chunk_id": 3938,
+            "path": "src/_pytest/assertion/_compare_any.py",
+            "start_line": 91,
+            "end_line": 130,
+            "score": 0.032018
+          },
+          {
+            "chunk_id": 3937,
+            "path": "src/_pytest/assertion/_compare_any.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.032002
+          },
+          {
+            "chunk_id": 3951,
+            "path": "src/_pytest/assertion/_guards.py",
+            "start_line": 1,
+            "end_line": 40,
+            "score": 0.031319
+          },
+          {
+            "chunk_id": 3939,
+            "path": "src/_pytest/assertion/_compare_any.py",
+            "start_line": 121,
+            "end_line": 150,
+            "score": 0.031258
+          },
+          {
+            "chunk_id": 3946,
+            "path": "src/_pytest/assertion/_compare_sequence.py",
+            "start_line": 91,
+            "end_line": 128,
+            "score": 0.027912
+          },
+          {
+            "chunk_id": 4511,
+            "path": "src/_pytest/nodeid.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.016129
+          },
+          {
+            "chunk_id": 3936,
+            "path": "src/_pytest/assertion/_compare_any.py",
+            "start_line": 31,
+            "end_line": 70,
+            "score": 0.015625
+          },
+          {
+            "chunk_id": 3945,
+            "path": "src/_pytest/assertion/_compare_sequence.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.015385
+          },
+          {
+            "chunk_id": 4501,
+            "path": "src/_pytest/monkeypatch.py",
+            "start_line": 241,
+            "end_line": 280,
+            "score": 0.015152
+          },
+          {
+            "chunk_id": 4013,
+            "path": "src/_pytest/assertion/util.py",
+            "start_line": 121,
+            "end_line": 160,
+            "score": 0.015152
+          }
+        ]
+      }
+    },
+    {
+      "id": "task_19_pytest_warning_category",
+      "file": "src/_pytest/warnings.py",
+      "query": "warnings filterwarnings default category runtimewarning pytestwarning",
+      "fts_or_query": "warnings | filterwarnings | default | category | runtimewarning | pytestwarning",
+      "gold_chunks": [
+        {
+          "path": "src/_pytest/warning_types.py",
+          "start_line": 1,
+          "end_line": 40
+        }
+      ],
+      "vector": {
+        "first_gold_rank": null,
+        "hit_at_3": false,
+        "hit_at_10": false,
+        "reciprocal_rank": 0.0,
+        "results": [
+          {
+            "chunk_id": 7127,
+            "path": "testing/test_warnings.py",
+            "start_line": 181,
+            "end_line": 220,
+            "score": 0.841451
+          },
+          {
+            "chunk_id": 4137,
+            "path": "src/_pytest/config/__init__.py",
+            "start_line": 1351,
+            "end_line": 1390,
+            "score": 0.83941
+          },
+          {
+            "chunk_id": 7143,
+            "path": "testing/test_warnings.py",
+            "start_line": 661,
+            "end_line": 700,
+            "score": 0.837606
+          },
+          {
+            "chunk_id": 5002,
+            "path": "src/_pytest/warning_types.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.83608
+          },
+          {
+            "chunk_id": 5001,
+            "path": "src/_pytest/warning_types.py",
+            "start_line": 31,
+            "end_line": 70,
+            "score": 0.832186
+          },
+          {
+            "chunk_id": 7129,
+            "path": "testing/test_warnings.py",
+            "start_line": 241,
+            "end_line": 280,
+            "score": 0.831697
+          },
+          {
+            "chunk_id": 7126,
+            "path": "testing/test_warnings.py",
+            "start_line": 151,
+            "end_line": 190,
+            "score": 0.831324
+          },
+          {
+            "chunk_id": 7139,
+            "path": "testing/test_warnings.py",
+            "start_line": 541,
+            "end_line": 580,
+            "score": 0.829461
+          },
+          {
+            "chunk_id": 6726,
+            "path": "testing/test_recwarn.py",
+            "start_line": 1,
+            "end_line": 40,
+            "score": 0.827888
+          },
+          {
+            "chunk_id": 7123,
+            "path": "testing/test_warnings.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.82625
+          }
+        ]
+      },
+      "fts": {
+        "first_gold_rank": null,
+        "hit_at_3": false,
+        "hit_at_10": false,
+        "reciprocal_rank": 0.0,
+        "results": [
+          {
+            "chunk_id": 7126,
+            "path": "testing/test_warnings.py",
+            "start_line": 151,
+            "end_line": 190,
+            "score": 0.061145
+          },
+          {
+            "chunk_id": 7161,
+            "path": "testing/test_warnings.py",
+            "start_line": 1201,
+            "end_line": 1240,
+            "score": 0.056033
+          },
+          {
+            "chunk_id": 7162,
+            "path": "testing/test_warnings.py",
+            "start_line": 1231,
+            "end_line": 1270,
+            "score": 0.05407
+          },
+          {
+            "chunk_id": 7127,
+            "path": "testing/test_warnings.py",
+            "start_line": 181,
+            "end_line": 220,
+            "score": 0.050573
+          },
+          {
+            "chunk_id": 4137,
+            "path": "src/_pytest/config/__init__.py",
+            "start_line": 1351,
+            "end_line": 1390,
+            "score": 0.048479
+          },
+          {
+            "chunk_id": 4136,
+            "path": "src/_pytest/config/__init__.py",
+            "start_line": 1321,
+            "end_line": 1360,
+            "score": 0.047759
+          },
+          {
+            "chunk_id": 7122,
+            "path": "testing/test_warnings.py",
+            "start_line": 31,
+            "end_line": 70,
+            "score": 0.042407
+          },
+          {
+            "chunk_id": 7160,
+            "path": "testing/test_warnings.py",
+            "start_line": 1171,
+            "end_line": 1210,
+            "score": 0.038654
+          },
+          {
+            "chunk_id": 4404,
+            "path": "src/_pytest/main.py",
+            "start_line": 121,
+            "end_line": 160,
+            "score": 0.038115
+          },
+          {
+            "chunk_id": 7133,
+            "path": "testing/test_warnings.py",
+            "start_line": 361,
+            "end_line": 400,
+            "score": 0.037627
+          }
+        ]
+      },
+      "hybrid_rrf": {
+        "first_gold_rank": null,
+        "hit_at_3": false,
+        "hit_at_10": false,
+        "reciprocal_rank": 0.0,
+        "results": [
+          {
+            "chunk_id": 7127,
+            "path": "testing/test_warnings.py",
+            "start_line": 181,
+            "end_line": 220,
+            "score": 0.032018
+          },
+          {
+            "chunk_id": 4137,
+            "path": "src/_pytest/config/__init__.py",
+            "start_line": 1351,
+            "end_line": 1390,
+            "score": 0.031514
+          },
+          {
+            "chunk_id": 7126,
+            "path": "testing/test_warnings.py",
+            "start_line": 151,
+            "end_line": 190,
+            "score": 0.031319
+          },
+          {
+            "chunk_id": 7143,
+            "path": "testing/test_warnings.py",
+            "start_line": 661,
+            "end_line": 700,
+            "score": 0.029762
+          },
+          {
+            "chunk_id": 7162,
+            "path": "testing/test_warnings.py",
+            "start_line": 1231,
+            "end_line": 1270,
+            "score": 0.029572
+          },
+          {
+            "chunk_id": 7161,
+            "path": "testing/test_warnings.py",
+            "start_line": 1201,
+            "end_line": 1240,
+            "score": 0.02895
+          },
+          {
+            "chunk_id": 7139,
+            "path": "testing/test_warnings.py",
+            "start_line": 541,
+            "end_line": 580,
+            "score": 0.028219
+          },
+          {
+            "chunk_id": 6726,
+            "path": "testing/test_recwarn.py",
+            "start_line": 1,
+            "end_line": 40,
+            "score": 0.026993
+          },
+          {
+            "chunk_id": 7142,
+            "path": "testing/test_warnings.py",
+            "start_line": 631,
+            "end_line": 670,
+            "score": 0.026686
+          },
+          {
+            "chunk_id": 7132,
+            "path": "testing/test_warnings.py",
+            "start_line": 331,
+            "end_line": 370,
+            "score": 0.026491
+          }
+        ]
+      }
+    },
+    {
+      "id": "task_20_capture_manager_start_global",
+      "file": "src/_pytest/terminal.py",
+      "query": "capmanager start_global_capturing resume_global_capture terminal",
+      "fts_or_query": "capmanager | start_global_capturing | resume_global_capture | terminal",
+      "gold_chunks": [
+        {
+          "path": "src/_pytest/capture.py",
+          "start_line": 811,
+          "end_line": 850
+        },
+        {
+          "path": "src/_pytest/capture.py",
+          "start_line": 841,
+          "end_line": 880
+        }
+      ],
+      "vector": {
+        "first_gold_rank": 3,
+        "hit_at_3": true,
+        "hit_at_10": true,
+        "reciprocal_rank": 0.3333333333333333,
+        "results": [
+          {
+            "chunk_id": 4044,
+            "path": "src/_pytest/capture.py",
+            "start_line": 151,
+            "end_line": 190,
+            "score": 0.781531
+          },
+          {
+            "chunk_id": 5993,
+            "path": "testing/test_capture.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.779045
+          },
+          {
+            "chunk_id": 4067,
+            "path": "src/_pytest/capture.py",
+            "start_line": 841,
+            "end_line": 880,
+            "score": 0.765546
+          },
+          {
+            "chunk_id": 4068,
+            "path": "src/_pytest/capture.py",
+            "start_line": 871,
+            "end_line": 910,
+            "score": 0.756462
+          },
+          {
+            "chunk_id": 6057,
+            "path": "testing/test_capture.py",
+            "start_line": 1981,
+            "end_line": 2020,
+            "score": 0.751418
+          },
+          {
+            "chunk_id": 5994,
+            "path": "testing/test_capture.py",
+            "start_line": 91,
+            "end_line": 130,
+            "score": 0.747412
+          },
+          {
+            "chunk_id": 6047,
+            "path": "testing/test_capture.py",
+            "start_line": 1681,
+            "end_line": 1720,
+            "score": 0.740929
+          },
+          {
+            "chunk_id": 4066,
+            "path": "src/_pytest/capture.py",
+            "start_line": 811,
+            "end_line": 850,
+            "score": 0.735845
+          },
+          {
+            "chunk_id": 6056,
+            "path": "testing/test_capture.py",
+            "start_line": 1951,
+            "end_line": 1990,
+            "score": 0.730788
+          },
+          {
+            "chunk_id": 4398,
+            "path": "src/_pytest/logging.py",
+            "start_line": 931,
+            "end_line": 970,
+            "score": 0.729221
+          }
+        ]
+      },
+      "fts": {
+        "first_gold_rank": 1,
+        "hit_at_3": true,
+        "hit_at_10": true,
+        "reciprocal_rank": 1.0,
+        "results": [
+          {
+            "chunk_id": 4067,
+            "path": "src/_pytest/capture.py",
+            "start_line": 841,
+            "end_line": 880,
+            "score": 0.059593
+          },
+          {
+            "chunk_id": 4066,
+            "path": "src/_pytest/capture.py",
+            "start_line": 811,
+            "end_line": 850,
+            "score": 0.04641
+          },
+          {
+            "chunk_id": 4398,
+            "path": "src/_pytest/logging.py",
+            "start_line": 931,
+            "end_line": 970,
+            "score": 0.032568
+          },
+          {
+            "chunk_id": 4074,
+            "path": "src/_pytest/capture.py",
+            "start_line": 1051,
+            "end_line": 1090,
+            "score": 0.032251
+          },
+          {
+            "chunk_id": 6069,
+            "path": "testing/test_capture.py",
+            "start_line": 2341,
+            "end_line": 2380,
+            "score": 0.031361
+          },
+          {
+            "chunk_id": 4397,
+            "path": "src/_pytest/logging.py",
+            "start_line": 901,
+            "end_line": 940,
+            "score": 0.031361
+          },
+          {
+            "chunk_id": 4225,
+            "path": "src/_pytest/debugging.py",
+            "start_line": 241,
+            "end_line": 280,
+            "score": 0.030635
+          },
+          {
+            "chunk_id": 4846,
+            "path": "src/_pytest/setuponly.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.030396
+          },
+          {
+            "chunk_id": 4222,
+            "path": "src/_pytest/debugging.py",
+            "start_line": 151,
+            "end_line": 190,
+            "score": 0.030322
+          },
+          {
+            "chunk_id": 4041,
+            "path": "src/_pytest/capture.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.02919
+          }
+        ]
+      },
+      "hybrid_rrf": {
+        "first_gold_rank": 1,
+        "hit_at_3": true,
+        "hit_at_10": true,
+        "reciprocal_rank": 1.0,
+        "results": [
+          {
+            "chunk_id": 4067,
+            "path": "src/_pytest/capture.py",
+            "start_line": 841,
+            "end_line": 880,
+            "score": 0.032266
+          },
+          {
+            "chunk_id": 4066,
+            "path": "src/_pytest/capture.py",
+            "start_line": 811,
+            "end_line": 850,
+            "score": 0.030835
+          },
+          {
+            "chunk_id": 4398,
+            "path": "src/_pytest/logging.py",
+            "start_line": 931,
+            "end_line": 970,
+            "score": 0.030159
+          },
+          {
+            "chunk_id": 4074,
+            "path": "src/_pytest/capture.py",
+            "start_line": 1051,
+            "end_line": 1090,
+            "score": 0.02971
+          },
+          {
+            "chunk_id": 4225,
+            "path": "src/_pytest/debugging.py",
+            "start_line": 241,
+            "end_line": 280,
+            "score": 0.028083
+          },
+          {
+            "chunk_id": 4044,
+            "path": "src/_pytest/capture.py",
+            "start_line": 151,
+            "end_line": 190,
+            "score": 0.016393
+          },
+          {
+            "chunk_id": 5993,
+            "path": "testing/test_capture.py",
+            "start_line": 61,
+            "end_line": 100,
+            "score": 0.016129
+          },
+          {
+            "chunk_id": 4068,
+            "path": "src/_pytest/capture.py",
+            "start_line": 871,
+            "end_line": 910,
+            "score": 0.015625
+          },
+          {
+            "chunk_id": 6057,
+            "path": "testing/test_capture.py",
+            "start_line": 1981,
+            "end_line": 2020,
+            "score": 0.015385
+          },
+          {
+            "chunk_id": 6069,
+            "path": "testing/test_capture.py",
+            "start_line": 2341,
+            "end_line": 2380,
+            "score": 0.015385
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,2234 @@
+{
+  "baseline": {
+    "flags": {
+      "enable_definition_lookup": false,
+      "enable_test_doc_demotion": false,
+      "enable_diff_line_exclusion": false
+    },
+    "original_gold": {
+      "recall_at_3": 0.3,
+      "recall_at_10": 0.45,
+      "mrr": 0.2326,
+      "hits3": 6,
+      "hits10": 9,
+      "missed3": [
+        "task_02_wcswidth_negative_return",
+        "task_03_usage_error_subclass",
+        "task_04_instant_attribute_mismatch",
+        "task_06_get_real_func_unwrap",
+        "task_07_expression_compile_parse_error",
+        "task_08_locate_config_return_tuple",
+        "task_09_bestrelpath_arg_order",
+        "task_10_absolutepath_none_input",
+        "task_11_stash_key_shared_instance",
+        "task_12_scope_enum_invalid_value",
+        "task_14_syspath_prepend_none",
+        "task_15_test_report_from_item_and_call",
+        "task_16_outcomes_failed_not_exception",
+        "task_19_pytest_warning_category"
+      ]
+    },
+    "corrected_gold": {
+      "recall_at_3": 0.45,
+      "recall_at_10": 0.6,
+      "mrr": 0.3826,
+      "hits3": 9,
+      "hits10": 12,
+      "missed3": [
+        "task_02_wcswidth_negative_return",
+        "task_03_usage_error_subclass",
+        "task_06_get_real_func_unwrap",
+        "task_07_expression_compile_parse_error",
+        "task_08_locate_config_return_tuple",
+        "task_09_bestrelpath_arg_order",
+        "task_10_absolutepath_none_input",
+        "task_11_stash_key_shared_instance",
+        "task_14_syspath_prepend_none",
+        "task_16_outcomes_failed_not_exception",
+        "task_19_pytest_warning_category"
+      ]
+    },
+    "tasks": [
+      {
+        "id": "task_01_saferepr_maxsize_none",
+        "orig": {
+          "rank": 2,
+          "hit3": true,
+          "hit10": true,
+          "rr": 0.5
+        },
+        "corr": {
+          "rank": 2,
+          "hit3": true,
+          "hit10": true,
+          "rr": 0.5
+        },
+        "top3": [
+          "src/_pytest/_io/saferepr.py:L31-70",
+          "src/_pytest/_io/saferepr.py:L121-155",
+          "src/_pytest/assertion/compare_text.py:L121-160"
+        ]
+      },
+      {
+        "id": "task_02_wcswidth_negative_return",
+        "orig": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "corr": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "top3": [
+          "src/_pytest/_io/terminalwriter.py:L91-130",
+          "src/_pytest/terminal.py:L1591-1630",
+          "src/_pytest/terminal.py:L511-550"
+        ]
+      },
+      {
+        "id": "task_03_usage_error_subclass",
+        "orig": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "corr": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "top3": [
+          "src/_pytest/main.py:L1171-1210",
+          "src/_pytest/config/__init__.py:L1411-1450",
+          "testing/test_collection.py:L361-400"
+        ]
+      },
+      {
+        "id": "task_04_instant_attribute_mismatch",
+        "orig": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "corr": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "top3": [
+          "src/_pytest/timing.py:L61-100",
+          "src/_pytest/timing.py:L31-70",
+          "src/_pytest/runner.py:L421-460"
+        ]
+      },
+      {
+        "id": "task_05_safe_getattr_default_arg",
+        "orig": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "corr": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "top3": [
+          "src/_pytest/compat.py:L241-280",
+          "src/_pytest/python.py:L391-430",
+          "src/_pytest/monkeypatch.py:L91-130"
+        ]
+      },
+      {
+        "id": "task_06_get_real_func_unwrap",
+        "orig": {
+          "rank": 9,
+          "hit3": false,
+          "hit10": true,
+          "rr": 0.1111111111111111
+        },
+        "corr": {
+          "rank": 9,
+          "hit3": false,
+          "hit10": true,
+          "rr": 0.1111111111111111
+        },
+        "top3": [
+          "src/_pytest/compat.py:L241-280",
+          "testing/test_compat.py:L61-100",
+          "testing/test_compat.py:L31-70"
+        ]
+      },
+      {
+        "id": "task_07_expression_compile_parse_error",
+        "orig": {
+          "rank": 8,
+          "hit3": false,
+          "hit10": true,
+          "rr": 0.125
+        },
+        "corr": {
+          "rank": 8,
+          "hit3": false,
+          "hit10": true,
+          "rr": 0.125
+        },
+        "top3": [
+          "src/_pytest/mark/__init__.py:L361-393",
+          "src/_pytest/mark/expression.py:L91-130",
+          "doc/en/conf.py:L61-100"
+        ]
+      },
+      {
+        "id": "task_08_locate_config_return_tuple",
+        "orig": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "corr": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "top3": [
+          "src/_pytest/config/findpaths.py:L451-490",
+          "src/_pytest/config/findpaths.py:L391-430",
+          "src/_pytest/config/__init__.py:L1741-1780"
+        ]
+      },
+      {
+        "id": "task_09_bestrelpath_arg_order",
+        "orig": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "corr": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "top3": [
+          "src/_pytest/legacypath.py:L331-370",
+          "src/_pytest/main.py:L691-730",
+          "src/_pytest/pytester.py:L1051-1090"
+        ]
+      },
+      {
+        "id": "task_10_absolutepath_none_input",
+        "orig": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "corr": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "top3": [
+          "src/_pytest/tmpdir.py:L211-250",
+          "testing/test_legacypath.py:L61-100",
+          "src/_pytest/tmpdir.py:L121-160"
+        ]
+      },
+      {
+        "id": "task_11_stash_key_shared_instance",
+        "orig": {
+          "rank": 4,
+          "hit3": false,
+          "hit10": true,
+          "rr": 0.25
+        },
+        "corr": {
+          "rank": 4,
+          "hit3": false,
+          "hit10": true,
+          "rr": 0.25
+        },
+        "top3": [
+          "src/_pytest/stepwise.py:L91-130",
+          "src/_pytest/stepwise.py:L61-100",
+          "testing/test_stepwise.py:L331-370"
+        ]
+      },
+      {
+        "id": "task_12_scope_enum_invalid_value",
+        "orig": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "corr": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "top3": [
+          "src/_pytest/scope.py:L61-91",
+          "src/_pytest/scope.py:L31-70",
+          "testing/test_scope.py:L31-41"
+        ]
+      },
+      {
+        "id": "task_13_getstatementrange_ast_end_inclusive",
+        "orig": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "corr": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "top3": [
+          "src/_pytest/_code/source.py:L211-250",
+          "src/_pytest/_code/code.py:L301-340",
+          "src/_pytest/_code/source.py:L91-130"
+        ]
+      },
+      {
+        "id": "task_14_syspath_prepend_none",
+        "orig": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "corr": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "top3": [
+          "testing/test_pathlib.py:L1471-1510",
+          "testing/test_monkeypatch.py:L361-400",
+          "testing/acceptance_test.py:L721-760"
+        ]
+      },
+      {
+        "id": "task_15_test_report_from_item_and_call",
+        "orig": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "corr": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "top3": [
+          "src/_pytest/reports.py:L361-400",
+          "src/_pytest/reports.py:L511-550",
+          "src/_pytest/reports.py:L481-520"
+        ]
+      },
+      {
+        "id": "task_16_outcomes_failed_not_exception",
+        "orig": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "corr": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "top3": [
+          "src/_pytest/runner.py:L301-340",
+          "testing/test_runner.py:L1081-1120",
+          "src/_pytest/reports.py:L271-310"
+        ]
+      },
+      {
+        "id": "task_17_truncate_explanation_signature",
+        "orig": {
+          "rank": 3,
+          "hit3": true,
+          "hit10": true,
+          "rr": 0.3333333333333333
+        },
+        "corr": {
+          "rank": 3,
+          "hit3": true,
+          "hit10": true,
+          "rr": 0.3333333333333333
+        },
+        "top3": [
+          "src/_pytest/assertion/truncate.py:L121-160",
+          "src/_pytest/assertion/truncate.py:L31-70",
+          "src/_pytest/assertion/truncate.py:L91-130"
+        ]
+      },
+      {
+        "id": "task_18_isnamedtuple_false_positive",
+        "orig": {
+          "rank": 3,
+          "hit3": true,
+          "hit10": true,
+          "rr": 0.3333333333333333
+        },
+        "corr": {
+          "rank": 3,
+          "hit3": true,
+          "hit10": true,
+          "rr": 0.3333333333333333
+        },
+        "top3": [
+          "src/_pytest/assertion/_compare_any.py:L91-130",
+          "src/_pytest/assertion/_compare_any.py:L61-100",
+          "src/_pytest/assertion/_guards.py:L1-40"
+        ]
+      },
+      {
+        "id": "task_19_pytest_warning_category",
+        "orig": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "corr": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "top3": [
+          "testing/test_warnings.py:L181-220",
+          "src/_pytest/config/__init__.py:L1351-1390",
+          "testing/test_warnings.py:L151-190"
+        ]
+      },
+      {
+        "id": "task_20_capture_manager_start_global",
+        "orig": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "corr": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "top3": [
+          "src/_pytest/capture.py:L841-880",
+          "src/_pytest/capture.py:L811-850",
+          "src/_pytest/logging.py:L931-970"
+        ]
+      }
+    ]
+  },
+  "definition_lookup": {
+    "flags": {
+      "enable_definition_lookup": true,
+      "enable_test_doc_demotion": false,
+      "enable_diff_line_exclusion": false
+    },
+    "original_gold": {
+      "recall_at_3": 0.55,
+      "recall_at_10": 0.65,
+      "mrr": 0.5687,
+      "hits3": 11,
+      "hits10": 13,
+      "missed3": [
+        "task_04_instant_attribute_mismatch",
+        "task_07_expression_compile_parse_error",
+        "task_09_bestrelpath_arg_order",
+        "task_11_stash_key_shared_instance",
+        "task_12_scope_enum_invalid_value",
+        "task_14_syspath_prepend_none",
+        "task_15_test_report_from_item_and_call",
+        "task_16_outcomes_failed_not_exception",
+        "task_19_pytest_warning_category"
+      ]
+    },
+    "corrected_gold": {
+      "recall_at_3": 0.7,
+      "recall_at_10": 0.8,
+      "mrr": 0.6854,
+      "hits3": 14,
+      "hits10": 16,
+      "missed3": [
+        "task_07_expression_compile_parse_error",
+        "task_09_bestrelpath_arg_order",
+        "task_11_stash_key_shared_instance",
+        "task_14_syspath_prepend_none",
+        "task_16_outcomes_failed_not_exception",
+        "task_19_pytest_warning_category"
+      ]
+    },
+    "tasks": [
+      {
+        "id": "task_01_saferepr_maxsize_none",
+        "orig": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "corr": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "top3": [
+          "src/_pytest/_io/saferepr.py:L91-130",
+          "src/_pytest/_io/saferepr.py:L121-155",
+          "src/_pytest/_io/saferepr.py:L31-70"
+        ]
+      },
+      {
+        "id": "task_02_wcswidth_negative_return",
+        "orig": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "corr": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "top3": [
+          "src/_pytest/_io/wcwidth.py:L31-57",
+          "src/_pytest/_io/terminalwriter.py:L91-130",
+          "src/_pytest/terminal.py:L1591-1630"
+        ]
+      },
+      {
+        "id": "task_03_usage_error_subclass",
+        "orig": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "corr": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "top3": [
+          "src/_pytest/config/exceptions.py:L1-15",
+          "src/_pytest/main.py:L1171-1210",
+          "src/_pytest/config/__init__.py:L1411-1450"
+        ]
+      },
+      {
+        "id": "task_04_instant_attribute_mismatch",
+        "orig": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "corr": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "top3": [
+          "src/_pytest/timing.py:L31-70",
+          "src/_pytest/timing.py:L61-100",
+          "src/_pytest/runner.py:L421-460"
+        ]
+      },
+      {
+        "id": "task_05_safe_getattr_default_arg",
+        "orig": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "corr": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "top3": [
+          "src/_pytest/compat.py:L241-280",
+          "src/_pytest/compat.py:L271-310",
+          "src/_pytest/python.py:L391-430"
+        ]
+      },
+      {
+        "id": "task_06_get_real_func_unwrap",
+        "orig": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "corr": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "top3": [
+          "src/_pytest/compat.py:L211-250",
+          "src/_pytest/compat.py:L241-280",
+          "testing/test_compat.py:L61-100"
+        ]
+      },
+      {
+        "id": "task_07_expression_compile_parse_error",
+        "orig": {
+          "rank": 8,
+          "hit3": false,
+          "hit10": true,
+          "rr": 0.125
+        },
+        "corr": {
+          "rank": 8,
+          "hit3": false,
+          "hit10": true,
+          "rr": 0.125
+        },
+        "top3": [
+          "src/_pytest/mark/__init__.py:L361-393",
+          "src/_pytest/mark/expression.py:L91-130",
+          "doc/en/conf.py:L61-100"
+        ]
+      },
+      {
+        "id": "task_08_locate_config_return_tuple",
+        "orig": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "corr": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "top3": [
+          "src/_pytest/config/findpaths.py:L271-310",
+          "src/_pytest/config/findpaths.py:L301-340",
+          "src/_pytest/config/findpaths.py:L451-490"
+        ]
+      },
+      {
+        "id": "task_09_bestrelpath_arg_order",
+        "orig": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "corr": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "top3": [
+          "src/_pytest/_py/path.py:L421-460",
+          "src/_pytest/_py/path.py:L451-490",
+          "src/_pytest/legacypath.py:L331-370"
+        ]
+      },
+      {
+        "id": "task_10_absolutepath_none_input",
+        "orig": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "corr": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "top3": [
+          "src/_pytest/pathlib.py:L1081-1120",
+          "src/_pytest/pathlib.py:L1111-1150",
+          "src/_pytest/tmpdir.py:L211-250"
+        ]
+      },
+      {
+        "id": "task_11_stash_key_shared_instance",
+        "orig": {
+          "rank": 4,
+          "hit3": false,
+          "hit10": true,
+          "rr": 0.25
+        },
+        "corr": {
+          "rank": 4,
+          "hit3": false,
+          "hit10": true,
+          "rr": 0.25
+        },
+        "top3": [
+          "src/_pytest/stepwise.py:L91-130",
+          "src/_pytest/stepwise.py:L61-100",
+          "testing/test_stepwise.py:L331-370"
+        ]
+      },
+      {
+        "id": "task_12_scope_enum_invalid_value",
+        "orig": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "corr": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "top3": [
+          "src/_pytest/scope.py:L31-70",
+          "src/_pytest/scope.py:L61-91",
+          "testing/test_scope.py:L31-41"
+        ]
+      },
+      {
+        "id": "task_13_getstatementrange_ast_end_inclusive",
+        "orig": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "corr": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "top3": [
+          "src/_pytest/_code/source.py:L211-250",
+          "src/_pytest/_code/source.py:L241-270",
+          "src/_pytest/_code/code.py:L301-340"
+        ]
+      },
+      {
+        "id": "task_14_syspath_prepend_none",
+        "orig": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "corr": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "top3": [
+          "testing/test_pathlib.py:L1471-1510",
+          "testing/test_monkeypatch.py:L361-400",
+          "testing/acceptance_test.py:L721-760"
+        ]
+      },
+      {
+        "id": "task_15_test_report_from_item_and_call",
+        "orig": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "corr": {
+          "rank": 3,
+          "hit3": true,
+          "hit10": true,
+          "rr": 0.3333333333333333
+        },
+        "top3": [
+          "src/_pytest/reports.py:L391-430",
+          "src/_pytest/reports.py:L421-460",
+          "src/_pytest/reports.py:L361-400"
+        ]
+      },
+      {
+        "id": "task_16_outcomes_failed_not_exception",
+        "orig": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "corr": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "top3": [
+          "src/_pytest/runner.py:L301-340",
+          "testing/test_runner.py:L1081-1120",
+          "src/_pytest/reports.py:L271-310"
+        ]
+      },
+      {
+        "id": "task_17_truncate_explanation_signature",
+        "orig": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "corr": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "top3": [
+          "src/_pytest/assertion/truncate.py:L91-130",
+          "src/_pytest/assertion/truncate.py:L121-160",
+          "src/_pytest/assertion/truncate.py:L31-70"
+        ]
+      },
+      {
+        "id": "task_18_isnamedtuple_false_positive",
+        "orig": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "corr": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "top3": [
+          "src/_pytest/assertion/_guards.py:L1-40",
+          "src/_pytest/assertion/_guards.py:L31-43",
+          "src/_pytest/assertion/_compare_any.py:L91-130"
+        ]
+      },
+      {
+        "id": "task_19_pytest_warning_category",
+        "orig": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "corr": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "top3": [
+          "testing/test_warnings.py:L181-220",
+          "src/_pytest/config/__init__.py:L1351-1390",
+          "testing/test_warnings.py:L151-190"
+        ]
+      },
+      {
+        "id": "task_20_capture_manager_start_global",
+        "orig": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "corr": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "top3": [
+          "src/_pytest/capture.py:L841-880",
+          "src/_pytest/capture.py:L871-910",
+          "src/_pytest/capture.py:L811-850"
+        ]
+      }
+    ]
+  },
+  "test_doc_demotion": {
+    "flags": {
+      "enable_definition_lookup": false,
+      "enable_test_doc_demotion": true,
+      "enable_diff_line_exclusion": false
+    },
+    "original_gold": {
+      "recall_at_3": 0.4,
+      "recall_at_10": 0.5,
+      "mrr": 0.2597,
+      "hits3": 8,
+      "hits10": 10,
+      "missed3": [
+        "task_02_wcswidth_negative_return",
+        "task_03_usage_error_subclass",
+        "task_04_instant_attribute_mismatch",
+        "task_06_get_real_func_unwrap",
+        "task_07_expression_compile_parse_error",
+        "task_08_locate_config_return_tuple",
+        "task_09_bestrelpath_arg_order",
+        "task_10_absolutepath_none_input",
+        "task_12_scope_enum_invalid_value",
+        "task_15_test_report_from_item_and_call",
+        "task_16_outcomes_failed_not_exception",
+        "task_19_pytest_warning_category"
+      ]
+    },
+    "corrected_gold": {
+      "recall_at_3": 0.55,
+      "recall_at_10": 0.65,
+      "mrr": 0.4097,
+      "hits3": 11,
+      "hits10": 13,
+      "missed3": [
+        "task_02_wcswidth_negative_return",
+        "task_03_usage_error_subclass",
+        "task_06_get_real_func_unwrap",
+        "task_07_expression_compile_parse_error",
+        "task_08_locate_config_return_tuple",
+        "task_09_bestrelpath_arg_order",
+        "task_10_absolutepath_none_input",
+        "task_16_outcomes_failed_not_exception",
+        "task_19_pytest_warning_category"
+      ]
+    },
+    "tasks": [
+      {
+        "id": "task_01_saferepr_maxsize_none",
+        "orig": {
+          "rank": 2,
+          "hit3": true,
+          "hit10": true,
+          "rr": 0.5
+        },
+        "corr": {
+          "rank": 2,
+          "hit3": true,
+          "hit10": true,
+          "rr": 0.5
+        },
+        "top3": [
+          "src/_pytest/_io/saferepr.py:L31-70",
+          "src/_pytest/_io/saferepr.py:L121-155",
+          "src/_pytest/assertion/compare_text.py:L121-160"
+        ]
+      },
+      {
+        "id": "task_02_wcswidth_negative_return",
+        "orig": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "corr": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "top3": [
+          "src/_pytest/_io/terminalwriter.py:L91-130",
+          "src/_pytest/terminal.py:L1591-1630",
+          "src/_pytest/terminal.py:L511-550"
+        ]
+      },
+      {
+        "id": "task_03_usage_error_subclass",
+        "orig": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "corr": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "top3": [
+          "src/_pytest/main.py:L1171-1210",
+          "src/_pytest/config/__init__.py:L1411-1450",
+          "src/_pytest/config/__init__.py:L301-340"
+        ]
+      },
+      {
+        "id": "task_04_instant_attribute_mismatch",
+        "orig": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "corr": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "top3": [
+          "src/_pytest/timing.py:L61-100",
+          "src/_pytest/timing.py:L31-70",
+          "src/_pytest/runner.py:L421-460"
+        ]
+      },
+      {
+        "id": "task_05_safe_getattr_default_arg",
+        "orig": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "corr": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "top3": [
+          "src/_pytest/compat.py:L241-280",
+          "src/_pytest/python.py:L391-430",
+          "src/_pytest/_py/error.py:L61-100"
+        ]
+      },
+      {
+        "id": "task_06_get_real_func_unwrap",
+        "orig": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "corr": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "top3": [
+          "src/_pytest/compat.py:L241-280",
+          "src/_pytest/python.py:L301-340",
+          "src/_pytest/doctest.py:L541-580"
+        ]
+      },
+      {
+        "id": "task_07_expression_compile_parse_error",
+        "orig": {
+          "rank": 9,
+          "hit3": false,
+          "hit10": true,
+          "rr": 0.1111111111111111
+        },
+        "corr": {
+          "rank": 9,
+          "hit3": false,
+          "hit10": true,
+          "rr": 0.1111111111111111
+        },
+        "top3": [
+          "src/_pytest/mark/__init__.py:L361-393",
+          "src/_pytest/mark/expression.py:L91-130",
+          "src/_pytest/mark/expression.py:L211-250"
+        ]
+      },
+      {
+        "id": "task_08_locate_config_return_tuple",
+        "orig": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "corr": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "top3": [
+          "src/_pytest/config/findpaths.py:L451-490",
+          "src/_pytest/config/findpaths.py:L391-430",
+          "src/_pytest/config/__init__.py:L1741-1780"
+        ]
+      },
+      {
+        "id": "task_09_bestrelpath_arg_order",
+        "orig": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "corr": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "top3": [
+          "src/_pytest/legacypath.py:L331-370",
+          "src/_pytest/legacypath.py:L391-430",
+          "src/_pytest/main.py:L631-670"
+        ]
+      },
+      {
+        "id": "task_10_absolutepath_none_input",
+        "orig": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "corr": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "top3": [
+          "src/_pytest/tmpdir.py:L211-250",
+          "src/_pytest/tmpdir.py:L121-160",
+          "src/_pytest/tmpdir.py:L61-100"
+        ]
+      },
+      {
+        "id": "task_11_stash_key_shared_instance",
+        "orig": {
+          "rank": 3,
+          "hit3": true,
+          "hit10": true,
+          "rr": 0.3333333333333333
+        },
+        "corr": {
+          "rank": 3,
+          "hit3": true,
+          "hit10": true,
+          "rr": 0.3333333333333333
+        },
+        "top3": [
+          "src/_pytest/stepwise.py:L91-130",
+          "src/_pytest/stepwise.py:L61-100",
+          "src/_pytest/stash.py:L1-40"
+        ]
+      },
+      {
+        "id": "task_12_scope_enum_invalid_value",
+        "orig": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "corr": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "top3": [
+          "src/_pytest/scope.py:L61-91",
+          "src/_pytest/scope.py:L31-70",
+          "src/_pytest/python.py:L1501-1540"
+        ]
+      },
+      {
+        "id": "task_13_getstatementrange_ast_end_inclusive",
+        "orig": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "corr": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "top3": [
+          "src/_pytest/_code/source.py:L211-250",
+          "src/_pytest/_code/code.py:L301-340",
+          "src/_pytest/_code/source.py:L91-130"
+        ]
+      },
+      {
+        "id": "task_14_syspath_prepend_none",
+        "orig": {
+          "rank": 3,
+          "hit3": true,
+          "hit10": true,
+          "rr": 0.3333333333333333
+        },
+        "corr": {
+          "rank": 3,
+          "hit3": true,
+          "hit10": true,
+          "rr": 0.3333333333333333
+        },
+        "top3": [
+          "src/_pytest/pytester.py:L931-970",
+          "src/_pytest/pytester.py:L781-820",
+          "src/_pytest/monkeypatch.py:L391-430"
+        ]
+      },
+      {
+        "id": "task_15_test_report_from_item_and_call",
+        "orig": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "corr": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "top3": [
+          "src/_pytest/reports.py:L361-400",
+          "src/_pytest/reports.py:L511-550",
+          "src/_pytest/reports.py:L481-520"
+        ]
+      },
+      {
+        "id": "task_16_outcomes_failed_not_exception",
+        "orig": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "corr": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "top3": [
+          "src/_pytest/runner.py:L301-340",
+          "src/_pytest/runner.py:L241-280",
+          "src/_pytest/reports.py:L271-310"
+        ]
+      },
+      {
+        "id": "task_17_truncate_explanation_signature",
+        "orig": {
+          "rank": 3,
+          "hit3": true,
+          "hit10": true,
+          "rr": 0.3333333333333333
+        },
+        "corr": {
+          "rank": 3,
+          "hit3": true,
+          "hit10": true,
+          "rr": 0.3333333333333333
+        },
+        "top3": [
+          "src/_pytest/assertion/truncate.py:L121-160",
+          "src/_pytest/assertion/truncate.py:L31-70",
+          "src/_pytest/assertion/truncate.py:L91-130"
+        ]
+      },
+      {
+        "id": "task_18_isnamedtuple_false_positive",
+        "orig": {
+          "rank": 3,
+          "hit3": true,
+          "hit10": true,
+          "rr": 0.3333333333333333
+        },
+        "corr": {
+          "rank": 3,
+          "hit3": true,
+          "hit10": true,
+          "rr": 0.3333333333333333
+        },
+        "top3": [
+          "src/_pytest/assertion/_compare_any.py:L91-130",
+          "src/_pytest/assertion/_compare_any.py:L61-100",
+          "src/_pytest/assertion/_guards.py:L1-40"
+        ]
+      },
+      {
+        "id": "task_19_pytest_warning_category",
+        "orig": {
+          "rank": 4,
+          "hit3": false,
+          "hit10": true,
+          "rr": 0.25
+        },
+        "corr": {
+          "rank": 4,
+          "hit3": false,
+          "hit10": true,
+          "rr": 0.25
+        },
+        "top3": [
+          "src/_pytest/config/__init__.py:L1351-1390",
+          "src/_pytest/warning_types.py:L121-160",
+          "src/_pytest/config/__init__.py:L1321-1360"
+        ]
+      },
+      {
+        "id": "task_20_capture_manager_start_global",
+        "orig": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "corr": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "top3": [
+          "src/_pytest/capture.py:L841-880",
+          "src/_pytest/capture.py:L811-850",
+          "src/_pytest/logging.py:L931-970"
+        ]
+      }
+    ]
+  },
+  "diff_line_exclusion": {
+    "flags": {
+      "enable_definition_lookup": false,
+      "enable_test_doc_demotion": false,
+      "enable_diff_line_exclusion": true
+    },
+    "original_gold": {
+      "recall_at_3": 0.3,
+      "recall_at_10": 0.45,
+      "mrr": 0.2333,
+      "hits3": 6,
+      "hits10": 9,
+      "missed3": [
+        "task_02_wcswidth_negative_return",
+        "task_03_usage_error_subclass",
+        "task_04_instant_attribute_mismatch",
+        "task_06_get_real_func_unwrap",
+        "task_07_expression_compile_parse_error",
+        "task_08_locate_config_return_tuple",
+        "task_09_bestrelpath_arg_order",
+        "task_10_absolutepath_none_input",
+        "task_11_stash_key_shared_instance",
+        "task_12_scope_enum_invalid_value",
+        "task_14_syspath_prepend_none",
+        "task_15_test_report_from_item_and_call",
+        "task_16_outcomes_failed_not_exception",
+        "task_19_pytest_warning_category"
+      ]
+    },
+    "corrected_gold": {
+      "recall_at_3": 0.45,
+      "recall_at_10": 0.6,
+      "mrr": 0.3833,
+      "hits3": 9,
+      "hits10": 12,
+      "missed3": [
+        "task_02_wcswidth_negative_return",
+        "task_03_usage_error_subclass",
+        "task_06_get_real_func_unwrap",
+        "task_07_expression_compile_parse_error",
+        "task_08_locate_config_return_tuple",
+        "task_09_bestrelpath_arg_order",
+        "task_10_absolutepath_none_input",
+        "task_11_stash_key_shared_instance",
+        "task_14_syspath_prepend_none",
+        "task_16_outcomes_failed_not_exception",
+        "task_19_pytest_warning_category"
+      ]
+    },
+    "tasks": [
+      {
+        "id": "task_01_saferepr_maxsize_none",
+        "orig": {
+          "rank": 2,
+          "hit3": true,
+          "hit10": true,
+          "rr": 0.5
+        },
+        "corr": {
+          "rank": 2,
+          "hit3": true,
+          "hit10": true,
+          "rr": 0.5
+        },
+        "top3": [
+          "src/_pytest/_io/saferepr.py:L31-70",
+          "src/_pytest/_io/saferepr.py:L121-155",
+          "src/_pytest/assertion/compare_text.py:L121-160"
+        ]
+      },
+      {
+        "id": "task_02_wcswidth_negative_return",
+        "orig": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "corr": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "top3": [
+          "src/_pytest/terminal.py:L1591-1630",
+          "src/_pytest/terminal.py:L511-550",
+          "testing/io/test_terminalwriter.py:L241-280"
+        ]
+      },
+      {
+        "id": "task_03_usage_error_subclass",
+        "orig": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "corr": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "top3": [
+          "src/_pytest/main.py:L1171-1210",
+          "src/_pytest/config/__init__.py:L1411-1450",
+          "testing/test_collection.py:L361-400"
+        ]
+      },
+      {
+        "id": "task_04_instant_attribute_mismatch",
+        "orig": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "corr": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "top3": [
+          "src/_pytest/timing.py:L61-100",
+          "src/_pytest/timing.py:L31-70",
+          "src/_pytest/runner.py:L421-460"
+        ]
+      },
+      {
+        "id": "task_05_safe_getattr_default_arg",
+        "orig": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "corr": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "top3": [
+          "src/_pytest/compat.py:L241-280",
+          "src/_pytest/python.py:L391-430",
+          "src/_pytest/monkeypatch.py:L91-130"
+        ]
+      },
+      {
+        "id": "task_06_get_real_func_unwrap",
+        "orig": {
+          "rank": 8,
+          "hit3": false,
+          "hit10": true,
+          "rr": 0.125
+        },
+        "corr": {
+          "rank": 8,
+          "hit3": false,
+          "hit10": true,
+          "rr": 0.125
+        },
+        "top3": [
+          "src/_pytest/compat.py:L241-280",
+          "testing/test_compat.py:L61-100",
+          "testing/test_compat.py:L31-70"
+        ]
+      },
+      {
+        "id": "task_07_expression_compile_parse_error",
+        "orig": {
+          "rank": 8,
+          "hit3": false,
+          "hit10": true,
+          "rr": 0.125
+        },
+        "corr": {
+          "rank": 8,
+          "hit3": false,
+          "hit10": true,
+          "rr": 0.125
+        },
+        "top3": [
+          "src/_pytest/mark/__init__.py:L361-393",
+          "src/_pytest/mark/expression.py:L91-130",
+          "doc/en/conf.py:L61-100"
+        ]
+      },
+      {
+        "id": "task_08_locate_config_return_tuple",
+        "orig": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "corr": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "top3": [
+          "src/_pytest/config/findpaths.py:L451-490",
+          "src/_pytest/config/findpaths.py:L391-430",
+          "src/_pytest/config/__init__.py:L1741-1780"
+        ]
+      },
+      {
+        "id": "task_09_bestrelpath_arg_order",
+        "orig": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "corr": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "top3": [
+          "src/_pytest/legacypath.py:L331-370",
+          "src/_pytest/main.py:L691-730",
+          "src/_pytest/pytester.py:L1051-1090"
+        ]
+      },
+      {
+        "id": "task_10_absolutepath_none_input",
+        "orig": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "corr": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "top3": [
+          "src/_pytest/tmpdir.py:L211-250",
+          "testing/test_legacypath.py:L61-100",
+          "src/_pytest/tmpdir.py:L121-160"
+        ]
+      },
+      {
+        "id": "task_11_stash_key_shared_instance",
+        "orig": {
+          "rank": 4,
+          "hit3": false,
+          "hit10": true,
+          "rr": 0.25
+        },
+        "corr": {
+          "rank": 4,
+          "hit3": false,
+          "hit10": true,
+          "rr": 0.25
+        },
+        "top3": [
+          "src/_pytest/stepwise.py:L91-130",
+          "src/_pytest/stepwise.py:L61-100",
+          "testing/test_stepwise.py:L331-370"
+        ]
+      },
+      {
+        "id": "task_12_scope_enum_invalid_value",
+        "orig": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "corr": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "top3": [
+          "src/_pytest/scope.py:L61-91",
+          "src/_pytest/scope.py:L31-70",
+          "testing/test_scope.py:L31-41"
+        ]
+      },
+      {
+        "id": "task_13_getstatementrange_ast_end_inclusive",
+        "orig": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "corr": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "top3": [
+          "src/_pytest/_code/source.py:L211-250",
+          "src/_pytest/_code/code.py:L301-340",
+          "src/_pytest/_code/source.py:L91-130"
+        ]
+      },
+      {
+        "id": "task_14_syspath_prepend_none",
+        "orig": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "corr": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "top3": [
+          "testing/test_monkeypatch.py:L361-400",
+          "testing/test_pathlib.py:L1471-1510",
+          "testing/acceptance_test.py:L721-760"
+        ]
+      },
+      {
+        "id": "task_15_test_report_from_item_and_call",
+        "orig": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "corr": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "top3": [
+          "src/_pytest/reports.py:L361-400",
+          "src/_pytest/reports.py:L511-550",
+          "src/_pytest/reports.py:L481-520"
+        ]
+      },
+      {
+        "id": "task_16_outcomes_failed_not_exception",
+        "orig": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "corr": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "top3": [
+          "src/_pytest/runner.py:L301-340",
+          "testing/test_runner.py:L1081-1120",
+          "src/_pytest/reports.py:L271-310"
+        ]
+      },
+      {
+        "id": "task_17_truncate_explanation_signature",
+        "orig": {
+          "rank": 3,
+          "hit3": true,
+          "hit10": true,
+          "rr": 0.3333333333333333
+        },
+        "corr": {
+          "rank": 3,
+          "hit3": true,
+          "hit10": true,
+          "rr": 0.3333333333333333
+        },
+        "top3": [
+          "src/_pytest/assertion/truncate.py:L121-160",
+          "src/_pytest/assertion/truncate.py:L31-70",
+          "src/_pytest/assertion/truncate.py:L91-130"
+        ]
+      },
+      {
+        "id": "task_18_isnamedtuple_false_positive",
+        "orig": {
+          "rank": 3,
+          "hit3": true,
+          "hit10": true,
+          "rr": 0.3333333333333333
+        },
+        "corr": {
+          "rank": 3,
+          "hit3": true,
+          "hit10": true,
+          "rr": 0.3333333333333333
+        },
+        "top3": [
+          "src/_pytest/assertion/_compare_any.py:L91-130",
+          "src/_pytest/assertion/_compare_any.py:L61-100",
+          "src/_pytest/assertion/_guards.py:L1-40"
+        ]
+      },
+      {
+        "id": "task_19_pytest_warning_category",
+        "orig": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "corr": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "top3": [
+          "testing/test_warnings.py:L181-220",
+          "src/_pytest/config/__init__.py:L1351-1390",
+          "testing/test_warnings.py:L151-190"
+        ]
+      },
+      {
+        "id": "task_20_capture_manager_start_global",
+        "orig": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "corr": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "top3": [
+          "src/_pytest/capture.py:L841-880",
+          "src/_pytest/capture.py:L811-850",
+          "src/_pytest/logging.py:L931-970"
+        ]
+      }
+    ]
+  },
+  "combined": {
+    "flags": {
+      "enable_definition_lookup": true,
+      "enable_test_doc_demotion": true,
+      "enable_diff_line_exclusion": true
+    },
+    "original_gold": {
+      "recall_at_3": 0.65,
+      "recall_at_10": 0.75,
+      "mrr": 0.6097,
+      "hits3": 13,
+      "hits10": 15,
+      "missed3": [
+        "task_04_instant_attribute_mismatch",
+        "task_07_expression_compile_parse_error",
+        "task_09_bestrelpath_arg_order",
+        "task_12_scope_enum_invalid_value",
+        "task_15_test_report_from_item_and_call",
+        "task_16_outcomes_failed_not_exception",
+        "task_19_pytest_warning_category"
+      ]
+    },
+    "corrected_gold": {
+      "recall_at_3": 0.8,
+      "recall_at_10": 0.9,
+      "mrr": 0.7264,
+      "hits3": 16,
+      "hits10": 18,
+      "missed3": [
+        "task_07_expression_compile_parse_error",
+        "task_09_bestrelpath_arg_order",
+        "task_16_outcomes_failed_not_exception",
+        "task_19_pytest_warning_category"
+      ]
+    },
+    "tasks": [
+      {
+        "id": "task_01_saferepr_maxsize_none",
+        "orig": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "corr": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "top3": [
+          "src/_pytest/_io/saferepr.py:L91-130",
+          "src/_pytest/_io/saferepr.py:L121-155",
+          "src/_pytest/_io/saferepr.py:L31-70"
+        ]
+      },
+      {
+        "id": "task_02_wcswidth_negative_return",
+        "orig": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "corr": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "top3": [
+          "src/_pytest/_io/wcwidth.py:L31-57",
+          "src/_pytest/terminal.py:L1591-1630",
+          "src/_pytest/terminal.py:L511-550"
+        ]
+      },
+      {
+        "id": "task_03_usage_error_subclass",
+        "orig": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "corr": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "top3": [
+          "src/_pytest/config/exceptions.py:L1-15",
+          "src/_pytest/main.py:L1171-1210",
+          "src/_pytest/config/__init__.py:L1411-1450"
+        ]
+      },
+      {
+        "id": "task_04_instant_attribute_mismatch",
+        "orig": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "corr": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "top3": [
+          "src/_pytest/timing.py:L31-70",
+          "src/_pytest/timing.py:L61-100",
+          "src/_pytest/runner.py:L421-460"
+        ]
+      },
+      {
+        "id": "task_05_safe_getattr_default_arg",
+        "orig": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "corr": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "top3": [
+          "src/_pytest/compat.py:L241-280",
+          "src/_pytest/compat.py:L271-310",
+          "src/_pytest/python.py:L391-430"
+        ]
+      },
+      {
+        "id": "task_06_get_real_func_unwrap",
+        "orig": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "corr": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "top3": [
+          "src/_pytest/compat.py:L211-250",
+          "src/_pytest/compat.py:L241-280",
+          "src/_pytest/doctest.py:L541-580"
+        ]
+      },
+      {
+        "id": "task_07_expression_compile_parse_error",
+        "orig": {
+          "rank": 9,
+          "hit3": false,
+          "hit10": true,
+          "rr": 0.1111111111111111
+        },
+        "corr": {
+          "rank": 9,
+          "hit3": false,
+          "hit10": true,
+          "rr": 0.1111111111111111
+        },
+        "top3": [
+          "src/_pytest/mark/__init__.py:L361-393",
+          "src/_pytest/mark/expression.py:L91-130",
+          "src/_pytest/mark/expression.py:L211-250"
+        ]
+      },
+      {
+        "id": "task_08_locate_config_return_tuple",
+        "orig": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "corr": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "top3": [
+          "src/_pytest/config/findpaths.py:L271-310",
+          "src/_pytest/config/findpaths.py:L301-340",
+          "src/_pytest/config/findpaths.py:L451-490"
+        ]
+      },
+      {
+        "id": "task_09_bestrelpath_arg_order",
+        "orig": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "corr": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "top3": [
+          "src/_pytest/_py/path.py:L421-460",
+          "src/_pytest/_py/path.py:L451-490",
+          "src/_pytest/legacypath.py:L331-370"
+        ]
+      },
+      {
+        "id": "task_10_absolutepath_none_input",
+        "orig": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "corr": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "top3": [
+          "src/_pytest/pathlib.py:L1081-1120",
+          "src/_pytest/pathlib.py:L1111-1150",
+          "src/_pytest/tmpdir.py:L211-250"
+        ]
+      },
+      {
+        "id": "task_11_stash_key_shared_instance",
+        "orig": {
+          "rank": 3,
+          "hit3": true,
+          "hit10": true,
+          "rr": 0.3333333333333333
+        },
+        "corr": {
+          "rank": 3,
+          "hit3": true,
+          "hit10": true,
+          "rr": 0.3333333333333333
+        },
+        "top3": [
+          "src/_pytest/stepwise.py:L91-130",
+          "src/_pytest/stepwise.py:L61-100",
+          "src/_pytest/stash.py:L1-40"
+        ]
+      },
+      {
+        "id": "task_12_scope_enum_invalid_value",
+        "orig": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "corr": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "top3": [
+          "src/_pytest/scope.py:L31-70",
+          "src/_pytest/scope.py:L61-91",
+          "src/_pytest/python.py:L1501-1540"
+        ]
+      },
+      {
+        "id": "task_13_getstatementrange_ast_end_inclusive",
+        "orig": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "corr": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "top3": [
+          "src/_pytest/_code/source.py:L211-250",
+          "src/_pytest/_code/source.py:L241-270",
+          "src/_pytest/_code/code.py:L301-340"
+        ]
+      },
+      {
+        "id": "task_14_syspath_prepend_none",
+        "orig": {
+          "rank": 2,
+          "hit3": true,
+          "hit10": true,
+          "rr": 0.5
+        },
+        "corr": {
+          "rank": 2,
+          "hit3": true,
+          "hit10": true,
+          "rr": 0.5
+        },
+        "top3": [
+          "src/_pytest/pytester.py:L781-820",
+          "src/_pytest/monkeypatch.py:L391-430",
+          "src/_pytest/pytester.py:L901-940"
+        ]
+      },
+      {
+        "id": "task_15_test_report_from_item_and_call",
+        "orig": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "corr": {
+          "rank": 3,
+          "hit3": true,
+          "hit10": true,
+          "rr": 0.3333333333333333
+        },
+        "top3": [
+          "src/_pytest/reports.py:L391-430",
+          "src/_pytest/reports.py:L421-460",
+          "src/_pytest/reports.py:L361-400"
+        ]
+      },
+      {
+        "id": "task_16_outcomes_failed_not_exception",
+        "orig": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "corr": {
+          "rank": null,
+          "hit3": false,
+          "hit10": false,
+          "rr": 0.0
+        },
+        "top3": [
+          "src/_pytest/runner.py:L301-340",
+          "src/_pytest/runner.py:L241-280",
+          "src/_pytest/reports.py:L271-310"
+        ]
+      },
+      {
+        "id": "task_17_truncate_explanation_signature",
+        "orig": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "corr": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "top3": [
+          "src/_pytest/assertion/truncate.py:L91-130",
+          "src/_pytest/assertion/truncate.py:L121-160",
+          "src/_pytest/assertion/truncate.py:L31-70"
+        ]
+      },
+      {
+        "id": "task_18_isnamedtuple_false_positive",
+        "orig": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "corr": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "top3": [
+          "src/_pytest/assertion/_guards.py:L1-40",
+          "src/_pytest/assertion/_guards.py:L31-43",
+          "src/_pytest/assertion/_compare_any.py:L91-130"
+        ]
+      },
+      {
+        "id": "task_19_pytest_warning_category",
+        "orig": {
+          "rank": 4,
+          "hit3": false,
+          "hit10": true,
+          "rr": 0.25
+        },
+        "corr": {
+          "rank": 4,
+          "hit3": false,
+          "hit10": true,
+          "rr": 0.25
+        },
+        "top3": [
+          "src/_pytest/config/__init__.py:L1351-1390",
+          "src/_pytest/config/__init__.py:L1321-1360",
+          "src/_pytest/warning_types.py:L121-160"
+        ]
+      },
+      {
+        "id": "task_20_capture_manager_start_global",
+        "orig": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "corr": {
+          "rank": 1,
+          "hit3": true,
+          "hit10": true,
+          "rr": 1.0
+        },
+        "top3": [
+          "src/_pytest/capture.py:L841-880",
+          "src/_pytest/capture.py:L871-910",
+          "src/_pytest/capture.py:L811-850"
+        ]
+      }
+    ]
+  }
+}

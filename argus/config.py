@@ -97,6 +97,18 @@ class Settings(BaseSettings):
         default=500,
         description="Maximum number of files indexed per repository commit",
     )
+    enable_definition_lookup: bool = Field(
+        default=False,
+        description="Enable definition lookup for called names in diff lines during retrieval",
+    )
+    enable_test_doc_demotion: bool = Field(
+        default=False,
+        description="Rank test and documentation chunks lower than source chunks during retrieval",
+    )
+    enable_diff_line_exclusion: bool = Field(
+        default=False,
+        description="Exclude only chunks overlapping changed diff lines instead of the whole file",
+    )
     job_timeout: int = Field(
         default=900,
         description="Maximum execution timeout in seconds for background jobs (default 15 minutes)",

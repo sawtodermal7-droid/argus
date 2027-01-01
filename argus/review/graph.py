@@ -279,6 +279,11 @@ def create_review_graph(
                         session=session,
                         embedder=active_embedder,
                         limit=3,
+                        changed_path=path,
+                        changed_patch=patch,
+                        enable_definition_lookup=settings.enable_definition_lookup,
+                        enable_test_doc_demotion=settings.enable_test_doc_demotion,
+                        enable_diff_line_exclusion=settings.enable_diff_line_exclusion,
                     )
                     contexts[path] = [r.content for r in search_results]
                 except Exception as exc:
